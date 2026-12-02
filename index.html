@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Dogs · LernApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ================= Tokens ================= */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --surface-2:#f5f5f5; --surface-3:#ebebeb;
+  --border:#e5e5e5; --border-strong:#d4d4d4;
+  --text:#0a0a0a; --text-2:#3f3f46; --text-3:#6b6b74;
+  --primary:#0a0a0a; --primary-hover:#2a2a2e; --on-primary:#ffffff;
+  --grid:rgba(0,0,0,.055); --hover:rgba(0,0,0,.045);
+  --green:#15803d; --green-bg:#f0fdf4; --green-bd:#bbf7d0; --green-solid:#22c55e;
+  --red:#b91c1c; --red-bg:#fef2f2; --red-bd:#fecaca;
+  --blue:#1d4ed8; --blue-bg:#eff6ff; --blue-bd:#bfdbfe; --blue-solid:#3b82f6;
+  --amber:#a16207; --amber-bg:#fefce8; --amber-bd:#fde68a;
+  --purple:#6d28d9; --purple-bg:#f5f3ff; --purple-bd:#ddd6fe; --purple-solid:#8b5cf6;
+  --r-sm:8px; --r:12px; --r-lg:16px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 24px -8px rgba(0,0,0,.10);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.04), 0 24px 48px -16px rgba(0,0,0,.18);
+  --sidebar:288px; --topbar:64px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0a0b; --surface:#141416; --surface-2:#1b1b1e; --surface-3:#26262a;
+    --border:#27272a; --border-strong:#3f3f46;
+    --text:#fafafa; --text-2:#d4d4d8; --text-3:#a1a1aa;
+    --primary:#fafafa; --primary-hover:#e4e4e7; --on-primary:#0a0a0a;
+    --grid:rgba(255,255,255,.06); --hover:rgba(255,255,255,.06);
+    --green:#4ade80; --green-bg:rgba(34,197,94,.12); --green-bd:rgba(34,197,94,.35);
+    --red:#f87171; --red-bg:rgba(239,68,68,.12); --red-bd:rgba(239,68,68,.35);
+    --blue:#60a5fa; --blue-bg:rgba(59,130,246,.12); --blue-bd:rgba(59,130,246,.35);
+    --amber:#fbbf24; --amber-bg:rgba(245,158,11,.12); --amber-bd:rgba(245,158,11,.35);
+    --purple:#a78bfa; --purple-bg:rgba(139,92,246,.12); --purple-bd:rgba(139,92,246,.35);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 24px -8px rgba(0,0,0,.5);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.3), 0 24px 48px -16px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0a0b; --surface:#141416; --surface-2:#1b1b1e; --surface-3:#26262a;
+  --border:#27272a; --border-strong:#3f3f46;
+  --text:#fafafa; --text-2:#d4d4d8; --text-3:#a1a1aa;
+  --primary:#fafafa; --primary-hover:#e4e4e7; --on-primary:#0a0a0a;
+  --grid:rgba(255,255,255,.06); --hover:rgba(255,255,255,.06);
+  --green:#4ade80; --green-bg:rgba(34,197,94,.12); --green-bd:rgba(34,197,94,.35);
+  --red:#f87171; --red-bg:rgba(239,68,68,.12); --red-bd:rgba(239,68,68,.35);
+  --blue:#60a5fa; --blue-bg:rgba(59,130,246,.12); --blue-bd:rgba(59,130,246,.35);
+  --amber:#fbbf24; --amber-bg:rgba(245,158,11,.12); --amber-bd:rgba(245,158,11,.35);
+  --purple:#a78bfa; --purple-bg:rgba(139,92,246,.12); --purple-bd:rgba(139,92,246,.35);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 24px -8px rgba(0,0,0,.5);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.3), 0 24px 48px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+/* ================= Base ================= */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0;line-height:1.25}
+p{margin:0 0 12px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.svg{width:20px;height:20px;flex:none}
+.muted{color:var(--text-3)}
+
+/* ================= Shell ================= */
+.app{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .25s ease}
+.app.collapsed{grid-template-columns:0 minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--surface-2);border-right:1px solid var(--border);overflow:hidden auto;display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.app.collapsed .sidebar{border-right:0}
+.side-inner{width:var(--sidebar);padding:20px 16px}
+.logo{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:4px 8px 20px;text-decoration:none}
+.logo-mark{width:36px;height:36px;border-radius:9px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.04em}
+.logo-txt b{display:block;font-size:16px;letter-spacing:-.02em;line-height:1.2}
+.logo-txt span{font-size:13px;color:var(--text-3)}
+.nav-group{margin-bottom:18px}
+.nav-title{font-size:12.5px;font-weight:600;color:var(--text-3);padding:0 10px 6px}
+.nav-item{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:none;font-size:15px;font-weight:500;color:var(--text-2);margin-bottom:2px}
+.nav-item:hover{background:var(--hover);color:var(--text)}
+.nav-item.active{background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-sm);color:var(--text)}
+.side-foot{width:var(--sidebar);padding:14px 26px 20px;font-size:13px;color:var(--text-3)}
+.collapse-pill{position:fixed;top:50%;left:calc(var(--sidebar) - 15px);transform:translateY(-50%);z-index:40;width:30px;height:56px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--text-2);transition:left .25s ease,background .15s}
+.collapse-pill:hover{background:var(--surface-3);color:var(--text)}
+.app.collapsed .collapse-pill{left:10px}
+.app.collapsed .collapse-pill .svg{transform:rotate(180deg)}
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:30;height:var(--topbar);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:0 24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.app.collapsed .topbar{padding-left:56px}
+.crumb{font-size:15px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--text);font-weight:600}
+.top-actions{display:grid;grid-auto-flow:column;gap:8px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--text-2)}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.menu-btn{display:none}
+.hub-btn{height:40px;display:grid;grid-template-columns:auto auto;gap:8px;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow-sm);font-size:14.5px;font-weight:500;text-decoration:none;color:var(--text)}
+.hub-btn:hover{background:var(--surface-2)}
+.hub-btn .svg{width:18px;height:18px}
+.backdrop{display:none}
+.page{max-width:860px;margin:0 auto;padding:40px 40px 100px;animation:pageIn .3s ease}
+.page.wide{max-width:1040px}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-title{font-size:34px;letter-spacing:-.03em;margin-bottom:8px}
+.page-sub{color:var(--text-3);font-size:17px;margin-bottom:28px;max-width:640px}
+.sec-title{font-size:24px;letter-spacing:-.02em;margin:36px 0 14px}
+
+/* ================= Buttons / chips ================= */
+.btn{height:46px;padding:0 20px;border-radius:8px;font-weight:500;font-size:15.5px;display:inline-grid;grid-auto-flow:column;gap:8px;align-items:center;justify-content:center;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--text);text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .svg{width:18px;height:18px}
+.btn-row{display:grid;grid-auto-flow:column;justify-content:start;gap:10px;flex-wrap:wrap}
+.chips{display:grid;grid-auto-flow:column;justify-content:start;gap:8px}
+.chip{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-weight:500;font-size:15px;color:var(--text-2)}
+.chip:hover{background:var(--surface-2)}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+/* ================= Cards & content components ================= */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.icon-tile{width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--text)}
+.box{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:14px 16px;border-radius:10px;border:1px solid var(--blue-bd);background:var(--blue-bg);margin:14px 0;font-size:16px}
+.box > .svg{color:var(--blue);margin-top:3px}
+.box b.bt{display:block;margin-bottom:2px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.box.green{border-color:var(--green-bd);background:var(--green-bg)} .box.green > .svg{color:var(--green)}
+.box.red{border-color:var(--red-bd);background:var(--red-bg)} .box.red > .svg{color:var(--red)}
+.box.amber{border-color:var(--amber-bd);background:var(--amber-bg)} .box.amber > .svg{color:var(--amber)}
+.box.purple{border-color:var(--purple-bd);background:var(--purple-bg)} .box.purple > .svg{color:var(--purple)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--blue-bd);background:var(--blue-bg);color:var(--blue);white-space:nowrap}
+.tag.green{border-color:var(--green-bd);background:var(--green-bg);color:var(--green)}
+.tag.red{border-color:var(--red-bd);background:var(--red-bg);color:var(--red)}
+.tag.amber{border-color:var(--amber-bd);background:var(--amber-bg);color:var(--amber)}
+.tag.purple{border-color:var(--purple-bd);background:var(--purple-bg);color:var(--purple)}
+.tag.grey{border-color:var(--border);background:var(--surface-2);color:var(--text-2)}
+ul.list{margin:6px 0 14px;padding-left:20px}
+ul.list li{margin-bottom:5px}
+ul.list li::marker{color:var(--text-3)}
+.tbl{border:1px solid var(--border);border-radius:var(--r);overflow:auto;margin:14px 0;background:var(--surface)}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+.tbl th{background:var(--surface-2);font-size:14px;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:600}
+.def{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:12px 16px;margin:10px 0}
+.def b{display:block;font-size:16px}
+.def p{font-size:15.5px;color:var(--text-2);margin:2px 0 0}
+.def small{display:block;color:var(--text-3);font-size:14px;margin-top:4px}
+.quote{border:1px solid var(--purple-bd);background:var(--purple-bg);border-radius:10px;padding:12px 16px;margin:12px 0;display:grid;grid-template-columns:20px 1fr;gap:12px}
+.quote .svg{color:var(--purple);margin-top:3px}
+.quote q{font-style:italic;quotes:"«" "»"}
+.quote span{display:block;font-size:14px;color:var(--text-3);margin-top:2px}
+details.ex{border:1px dashed var(--border-strong);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--surface)}
+details.ex summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;cursor:pointer;font-weight:500}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary .lbl{font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--text-2);background:var(--surface-2)}
+details.ex[open] summary .lbl{color:var(--text-3)}
+details.ex .ans{color:var(--green);margin-top:10px;font-size:15.5px}
+.steps{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);margin:14px 0}
+.step{display:grid;grid-template-columns:10px 1fr;gap:14px;padding:11px 16px;border-bottom:1px solid var(--border);align-items:start;font-size:15.5px}
+.step:last-child{border-bottom:0}
+.step::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border-strong);margin-top:9px}
+.step.key::before{background:var(--primary)}
+.cat-head{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:34px 0 12px}
+.cat-head h2{font-size:22px}
+.cat-head .line{height:1px;background:var(--border)}
+
+/* ================= Hero ================= */
+.hero{position:relative;padding:84px 24px 56px;text-align:center;overflow:hidden;border-bottom:1px solid var(--border);background:var(--surface)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:center;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 45%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 70% 70% at 50% 45%,#000 30%,transparent 80%)}
+.hero::after{content:"";position:absolute;left:50%;top:44%;width:640px;height:280px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,var(--surface) 30%,transparent);pointer-events:none}
+.hero-in{position:relative;z-index:1;display:grid;justify-items:center;gap:18px}
+.wordmark{font-size:clamp(52px,8.5vw,104px);font-weight:800;letter-spacing:-.06em;line-height:.95}
+.hero-sub{font-size:19px;color:var(--text-2);max-width:560px;margin:0}
+.float-tile{position:absolute;z-index:1;width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-sm);display:grid;place-items:center;color:var(--text-2);animation:bob 6s ease-in-out infinite}
+.float-tile .svg{width:17px;height:17px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (max-width:1100px){.float-tile{display:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0 0}
+.stat{padding:18px 20px;border-right:1px solid var(--border)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:14px;color:var(--text-3)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.mode{display:grid;grid-template-rows:120px auto;text-align:left;padding:0;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.mode:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
+.mode-top{position:relative;background:var(--surface-2);border-bottom:1px solid var(--border);display:grid;place-items:center;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.badge{width:52px;height:52px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;box-shadow:var(--shadow)}
+.badge .svg{width:22px;height:22px}
+.mode-body{padding:16px 18px 18px}
+.mode-body h3{font-size:19px;font-weight:650;margin-bottom:4px}
+.mode-body p{font-size:15px;color:var(--text-3);margin:0}
+.quick{display:grid;gap:10px}
+.qrow{display:grid;grid-template-columns:38px 1fr 20px;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);text-align:left;transition:background .15s,border-color .15s}
+.qrow:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.qrow b{font-weight:600;font-size:16px}
+.qrow small{display:block;color:var(--text-3);font-size:14px}
+
+/* ================= Crash course ================= */
+.cc-wrap{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:14px;align-items:center}
+.cc-card{padding:32px 34px;min-height:380px;animation:pageIn .3s ease}
+.cc-head{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-bottom:18px}
+.cc-label{font-size:14px;color:var(--text-3);font-weight:500}
+.cc-card h2{font-size:28px;letter-spacing:-.03em}
+.cc-card ul{margin:0;padding-left:20px;font-size:17.5px}
+.cc-card li{margin-bottom:9px}
+.round-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow-sm);display:grid;place-items:center}
+.round-btn:hover{background:var(--surface-2)}
+.round-btn:disabled{opacity:.35;cursor:not-allowed}
+.dots{display:grid;grid-auto-flow:column;justify-content:center;gap:8px;margin-top:22px}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--border-strong);background:transparent;padding:0}
+.dot.passed{background:var(--green-solid);border-color:var(--green-solid)}
+.dot.cur{background:var(--primary);border-color:var(--primary);transform:scale(1.15)}
+.cc-hint{text-align:center;font-size:14px;color:var(--text-3);margin-top:12px}
+.done{text-align:center;padding:46px 30px;display:grid;justify-items:center;gap:12px}
+
+/* ================= Topic cards (summary) ================= */
+.progress{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.progress > i{display:block;height:100%;background:var(--primary);width:0;transition:width .3s}
+.progress.full > i{background:var(--green-solid)}
+.prog-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:22px;font-size:14.5px;color:var(--text-3)}
+.prog-row .progress{grid-column:1/-1}
+.topic{margin-bottom:12px;overflow:hidden}
+.topic-head{display:grid;grid-template-columns:38px 1fr auto 20px;gap:14px;align-items:center;padding:14px 16px;width:100%;background:none;border:0;text-align:left}
+.topic-head:hover{background:var(--hover)}
+.topic-head h3{font-size:17.5px;font-weight:650}
+.topic-head small{display:block;font-size:13.5px;color:var(--text-3);font-weight:500}
+.topic-head .chev{transition:transform .2s;color:var(--text-3)}
+.topic.open .chev{transform:rotate(90deg)}
+.check{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;color:transparent}
+.check .svg{width:17px;height:17px}
+.check.on{background:var(--green-solid);border-color:var(--green-solid);color:#fff}
+.topic-body{display:none;padding:4px 22px 20px 68px;border-top:1px solid var(--border)}
+.topic.open .topic-body{display:block}
+.topic-body h4{font-size:16.5px;margin:18px 0 6px}
+.lz{font-size:14.5px;color:var(--text-3);border-left:2px solid var(--border-strong);padding:2px 0 2px 12px;margin:16px 0 8px}
+
+/* ================= Flashcards ================= */
+.fc-stage{perspective:1400px;margin:8px 0 18px}
+.fc{position:relative;height:330px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:28px 32px;display:grid;grid-template-rows:auto 1fr auto;gap:10px}
+.fc-back{transform:rotateY(180deg)}
+.fc-lbl{font-size:13.5px;color:var(--text-3);font-weight:500}
+.fc-q{font-size:24px;font-weight:700;letter-spacing:-.02em;align-self:center}
+.fc-a{border-top:1px dashed var(--border-strong);padding-top:14px;font-size:17.5px;color:var(--text-2);align-self:center}
+.fc-foot{font-size:13.5px;color:var(--text-3)}
+
+/* ================= Matching ================= */
+.match{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:stretch}
+.mleft{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:12px 14px;font-weight:600;display:grid;align-items:center}
+.zone{border:1.5px dashed var(--border-strong);border-radius:10px;min-height:52px;padding:6px;display:grid;align-items:center;background:var(--surface-2);transition:background .15s,border-color .15s}
+.zone.over{background:var(--hover);border-color:var(--text)}
+.zone.ok{border-style:solid;border-color:var(--green-bd);background:var(--green-bg)}
+.zone.bad{border-style:solid;border-color:var(--red-bd);background:var(--red-bg)}
+.zone .ph{font-size:14px;color:var(--text-3);padding-left:8px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);min-height:66px}
+.mchip{display:inline-grid;grid-auto-flow:column;gap:8px;align-items:center;padding:8px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow-sm);font-size:15px;cursor:grab;user-select:none;text-align:left}
+.mchip.sel{outline:2px solid var(--text);outline-offset:1px}
+.mchip.placed{cursor:default;width:100%;grid-template-columns:1fr auto}
+.mchip .x{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);display:grid;place-items:center;padding:0}
+.mchip .x .svg{width:14px;height:14px}
+
+/* ================= Fill in ================= */
+.fitb{display:grid;gap:10px;margin:18px 0}
+.fsent{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:14px 16px;line-height:2.1}
+.fsent .n{color:var(--text-3);font-weight:600;margin-right:6px;font-size:14px}
+.blank{font:inherit;font-size:16px;width:170px;max-width:100%;height:34px;border:none;border-bottom:2px solid var(--border-strong);background:var(--surface-2);border-radius:6px 6px 0 0;padding:0 8px;color:var(--text)}
+.blank:focus{outline:none;border-bottom-color:var(--text)}
+.blank.ok{background:var(--green-bg);border-bottom-color:var(--green-solid);color:var(--green)}
+.blank.bad{background:var(--red-bg);border-bottom-color:var(--red)}
+.sol{font-size:14px;color:var(--green);font-weight:600;margin-left:4px}
+
+/* ================= Quiz ================= */
+.qcard{padding:26px 28px}
+.qmeta{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:14px;color:var(--text-3);margin-bottom:10px}
+.qtext{font-size:21px;font-weight:650;letter-spacing:-.015em;margin-bottom:18px;line-height:1.4}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:16px;transition:background .15s,border-color .15s}
+.opt:hover:not(:disabled){background:var(--surface-2);border-color:var(--border-strong)}
+.opt .k{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--text-2);background:var(--surface-2)}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--green-bg);border-color:var(--green-bd)}
+.opt.correct .k{background:var(--green-solid);color:#fff;border-color:var(--green-solid)}
+.opt.wrong{background:var(--red-bg);border-color:var(--red-bd)}
+.opt.wrong .k{background:var(--red);color:#fff;border-color:var(--red)}
+.opt.picked{border-color:var(--text);background:var(--surface-2)}
+.result{text-align:center;padding:34px 28px;display:grid;justify-items:center;gap:6px}
+.big-grade{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.hist{display:grid;gap:8px;margin-top:12px}
+.hrow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:15px}
+.level-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 20px}
+.level{padding:18px;text-align:left;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow-sm)}
+.level:hover{border-color:var(--border-strong)}
+.level.on{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+.level b{display:block;font-size:17px}
+.level span{font-size:14px;color:var(--text-3)}
+
+/* ================= Exam ================= */
+.exam-bar{position:sticky;top:calc(var(--topbar) + 10px);z-index:5;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 16px;margin-bottom:16px}
+.timer{font-family:'DM Mono',ui-monospace,monospace;font-size:22px;font-weight:500;letter-spacing:.02em;padding:4px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2)}
+.timer.low{color:var(--red);border-color:var(--red-bd);background:var(--red-bg)}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qnav button{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--text-2)}
+.qnav button.ans{background:var(--surface-3);color:var(--text)}
+.qnav button.cur{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.msel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;margin-bottom:8px}
+.msel select{font:inherit;font-size:15px;height:42px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:0 10px;width:100%}
+.corr{padding:16px 18px;margin-bottom:10px;border-left:3px solid var(--border-strong)}
+.corr.ok{border-left-color:var(--green-solid)}
+.corr.bad{border-left-color:var(--red)}
+.corr .q{font-weight:600;margin-bottom:6px}
+.corr .row{font-size:15px;color:var(--text-2)}
+
+/* ================= Glossar ================= */
+.search{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:center;height:48px;padding:0 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);box-shadow:var(--shadow-sm);margin-bottom:12px}
+.search input{border:0;background:none;font:inherit;color:var(--text);outline:none;width:100%}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.gcard{padding:16px 18px;display:grid;gap:6px;align-content:start}
+.gcard h3{font-size:17px}
+.gcard p{font-size:15px;color:var(--text-2);margin:0}
+.chips.wrap{display:flex;flex-wrap:wrap}
+
+/* ================= misc ================= */
+.to-top{position:fixed;right:22px;bottom:22px;z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.to-top.show{opacity:1;pointer-events:auto}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+.empty{padding:30px;text-align:center;color:var(--text-3)}
+.kbd{font-size:12.5px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+
+/* ================= Responsive ================= */
+@media (max-width:860px){
+  .app,.app.collapsed{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:var(--sidebar);transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow-lg)}
+  .app.mob-open .sidebar{transform:none}
+  .backdrop{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+  .app.mob-open .backdrop{opacity:1;pointer-events:auto}
+  .collapse-pill{display:none}
+  .menu-btn{display:grid}
+  .topbar,.app.collapsed .topbar{padding:0 16px}
+  .hub-btn span{display:none}
+  .hub-btn{grid-template-columns:auto;padding:0 11px}
+  .page{padding:28px 16px 90px}
+  .page-title{font-size:28px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .cc-wrap{grid-template-columns:minmax(0,1fr)}
+  .cc-wrap .round-btn{display:none}
+  .cc-card{padding:24px 20px;min-height:0}
+  .cc-mob{display:grid !important}
+  .level-pick{grid-template-columns:1fr}
+  .mrow,.msel{grid-template-columns:1fr}
+  .topic-body{padding:4px 16px 18px}
+  .fc{height:360px}
+  .fc-face{padding:22px}
+  .fc-q{font-size:21px}
+  .hero{padding:60px 16px 44px}
+  .btn-row,.chips{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .chips.wrap{display:flex}
+}
+.cc-mob{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <div class="side-inner">
+      <a class="logo" href="#home" data-go="home">
+        <span class="logo-mark">TD</span>
+        <span class="logo-txt"><b>Top Dogs</b><span>Urs Widmer · LernApp</span></span>
+      </a>
+      <nav id="nav"></nav>
+    </div>
+    <div></div>
+    <div class="side-foot">Gdeu · Mündliche Prüfung</div>
+  </aside>
+  <button class="collapse-pill" id="collapse" aria-label="Seitenleiste ein- oder ausklappen"></button>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü öffnen"></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="top-actions">
+        <a class="hub-btn" id="hubBtn" href="https://geniiiiiiiiiiiiiiiiiiiiiiii.github.io/lernapp/"></a>
+        <button class="icon-btn" id="themeBtn" aria-label="Dark Mode umschalten (Taste D)"></button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<button class="to-top" id="toTop" aria-label="Nach oben"></button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   ICONS
+   ===================================================================== */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>',
+  briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  feather:'<path d="M20.2 12.2a6 6 0 0 0-8.5-8.5L5 10.5V19h8.5z"/><path d="M16 8 2 22M17.5 15H9"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.7 1.3 2.8 2.5 2.8z"/>',
+  film:'<rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  scale:'<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/>',
+  chevL:'<path d="m15 18-6-6 6-6"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
+  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  arrowUp:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  sidebar:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  quote:'<path d="M7 7H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3v1a3 3 0 0 1-3 3M17 7h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3v1a3 3 0 0 1-3 3"/>',
+  flag:'<path d="M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  play:'<path d="m6 4 14 8-14 8z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'
+};
+function icon(name, extra=''){
+  return `<svg class="svg ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`;
+}
+
+/* =====================================================================
+   CONTENT HELPERS
+   ===================================================================== */
+const ul = items => `<ul class="list">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+const BOXICON = {blue:'info',green:'check',red:'alert',amber:'alert',purple:'link'};
+const box = (type,title,html) => `<div class="box ${type}">${icon(BOXICON[type])}<div><b class="bt">${title}</b>${html}</div></div>`;
+const def = (term,text,ex='') => `<div class="def"><b>${term}</b><p>${text}</p>${ex?`<small>${ex}</small>`:''}</div>`;
+const tbl = (head,rows) => `<div class="tbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const quote = (text,src) => `<div class="quote">${icon('quote')}<div><q>${text}</q><span>${src}</span></div></div>`;
+const ex = (q,a) => `<details class="ex"><summary><span>${q}</span><span class="lbl">Antwort zeigen</span></summary><div class="ans">${a}</div></details>`;
+const steps = (items,key=-1) => `<div class="steps">${items.map((s,i)=>`<div class="step${i===key?' key':''}"><div>${s}</div></div>`).join('')}</div>`;
+const h4 = t => `<h4>${t}</h4>`;
+
+/* =====================================================================
+   CONTENT: CRASH COURSE
+   ===================================================================== */
+const CRASH = [
+  {icon:'briefcase', label:'Kontext', title:'Outplacement und Wirtschaft', pts:[
+    'Entlassene Manager kommen in ein <b>Outplacement-Büro</b> (New Challenge Company).',
+    'Die Firma zahlt (30 000 Fr. und mehr), um die <b>Wucht der Entlassung abzufedern</b> und ihr Ansehen zu schützen.',
+    'Unterstützung <b>logistisch</b> (Büro, Telefon) und <b>affektiv</b> (Gefühle), keine Stellenvermittlung.',
+    'Sprache beschönigt: «trennt sich von seiner Firma» statt «entlassen».',
+    'Hintergrund: Globalisierung, Leistungsdruck, Restrukturierung.']},
+  {icon:'user', label:'Thema', title:'Identität und Entfremdung', pts:[
+    'Die Manager definieren sich <b>nur über die Arbeit</b>: Déer «seit zwölf Jahren bei der Swissair».',
+    'Ohne Job verlieren sie ihre Identität.',
+    '<b>Entfremdung</b> (Jaeggi): gestörter Selbst- und Weltbezug, «das Leben lebt ihn».',
+    'Neuenschwander redet nur vom Porsche, den er nie fährt: er verdrängt die Entlassung.']},
+  {icon:'eye', label:'Figuren', title:'Äusserer Schein, inneres Sein', pts:[
+    'Im <b>Camp</b> erzählen die Figuren zuerst als Manager, dann als Privatmensch.',
+    'Nach aussen erfolgreich, innen verunsichert.',
+    'Tschudi spielt sich ein falsches Leben vor, schlägt am Ende seine Frau.',
+    'Wichtige Figuren: Déer, Bihler, Tschudi, Neuenschwander, Müller, Krause, Wrage, Jenkins.']},
+  {icon:'activity', label:'Übungen', title:'Rollenspiel, Gangübung, Marionette', pts:[
+    '<b>Rollenspiel</b>: Bihler entlässt Tschudi, dann Rollentausch (Spiel im Spiel).',
+    '<b>Gangübungen</b>: der Körper zeigt den Zustand der <b>Fremdbestimmung</b>.',
+    'Tschudi zu Déer: «an einem Faden am Himmel befestigt».',
+    'Wie bei Grosz: die Manager sind <b>Marionetten</b> der Marktlogik.']},
+  {icon:'message', label:'Sprache', title:'Managersprache und Schlacht der Wörter', pts:[
+    'Fachwörter wirken professionell, <b>verdecken Unsicherheit</b>.',
+    'Bihler mischt Manager- und <b>Kriegssprache</b> (Generäle, Flammenwerfer).',
+    '«Schlacht der Wörter»: Begriffe aneinandergereiht, die Figuren bekämpfen sich.',
+    'Ironie: «Gipfelkonferenz» ist ein Büro für Entlassene.']},
+  {icon:'moon', label:'Kapitel 8', title:'Die Träume', pts:[
+    'Träume zeigen das <b>innere Sein</b> und bleiben unkommentiert.',
+    'Müller: stösst den Chef von der Nordwand (Rache, Machtwechsel).',
+    'Déer: Zoo und Gorillas (Flucht aus dem Beruf).',
+    'Jenkins: Büro aus Glas (Anerkennung der Mutter); Bihler: Honeymoon-Suite (kalte Ehe).']},
+  {icon:'feather', label:'Kapitel 10', title:'Märchen und Utopie', pts:[
+    'Bekannte Märchen werden <b>umerzählt</b>, damit sie zur eigenen Lage passen.',
+    'Hans im Glück (Neuenschwander), Fischer und seine Frau (Krause), Väter und Söhne (Müller).',
+    '<b>Bihlers Utopie</b>: keine Unterordnung, jeder so viel, wie er braucht.',
+    'Alles zeigt trotzdem die <b>Marktlogik</b>.']},
+  {icon:'flame', label:'Kritik', title:'Die grosse Klage und Gesellschaftskritik', pts:[
+    '<b>Apokalypse</b> = Weltuntergang, die vier Reiter (Offenbarung 6).',
+    'Widmer stellt die Reiter neben grosse Schweizer Unternehmen.',
+    'Wirkung: bedrohliche, apokalyptische Stimmung.',
+    'Kritik: die Wirtschaft macht Menschen zu Marionetten, Thema ist heute noch aktuell.']},
+  {icon:'film', label:'Theorie', title:'Theatertheorie', pts:[
+    '<b>Aristoteles</b>: Katharsis durch Furcht (phobos) und Mitleid (eleos).',
+    '<b>Brecht</b>: Verfremdung, kritisch denken statt mitfühlen.',
+    '<b>Lehmann</b>: postdramatisch, Zustände statt Handlung.',
+    'Top Dogs ist eine <b>offene Form</b>: lose Szenen, Kritik am System.']}
+];
+
+/* =====================================================================
+   CONTENT: TOPICS (Standard + Ausführlich)
+   ===================================================================== */
+const CATS = {kontext:'Kontext', theorie:'Dramentheorie', lekt:'Lektüre: Top Dogs', insz:'Inszenierung'};
+const TOPICS = [
+/* ---------- 1 ---------- */
+{id:'kontext', cat:'kontext', lz:'Lernziel 1', icon:'briefcase', title:'Wirtschaft und Outplacement',
+ goal:'Die wirtschaftlichen Hintergründe (Globalisierung, Leistungsdruck, Restrukturierung) sowie die Funktion des Outplacements erläutern.',
+ std:
+  h4('Outplacement')+ul([
+   'Amerikanische Erfindung; die Firma bezahlt 30 000 Fr. und mehr.',
+   'Ziel: die <b>Wucht der Entlassung abfedern</b> und das <b>Ansehen der Firma</b> schützen.',
+   'Unterstützung <b>logistisch</b> (Büro, Sekretärin, Telefon) und <b>affektiv</b> (Gefühle), keine Stellenvermittlung.',
+   '<b>Sprachregelung</b>: «trennt sich von seiner Firma» statt «entlassen», «Karrierefortsetzung» statt Stellensuche.'])+
+  h4('Wirtschaftlicher Hintergrund')+ul([
+   '<b>Globalisierung</b>: weltweite Konkurrenz, Fusionen, Kosten senken.',
+   '<b>Leistungsdruck</b>: Mitarbeiter sitzen bis tief in die Nacht in der Firma (Neuenschwander, S. 33).',
+   '<b>Restrukturierung</b>: Bihler will «redimensionieren», braucht junge, schnelle, mutige Leute.',
+   'Neu: auch <b>Manager</b> werden entlassen.']),
+ full:
+  h4('Was ist ein Outplacement-Büro?')+
+  def('Outplacement','Eine Firma betreut entlassene Kaderleute, bis sie eine neue Stelle finden. Die frühere Firma bezahlt dafür.','Im Stück: die «New Challenge Company».')+
+  ul([
+   'Amerikanische Erfindung; die Firma zahlt «gut und gern 30 000 Franken und mehr».',
+   'Firmen entlassen langjährige Mitarbeiter ungern selbst. Ein Konflikt nach der Entlassung könnte dem <b>Ansehen der Firma</b> schaden.',
+   'Darum soll das Outplacement die <b>Wucht der Entlassung abfedern</b>.',
+   'Es ist <b>keine Stellenvermittlung</b>. Es unterstützt <b>logistisch</b> (Büro, Sekretärin, Fax, Telefon, Kaffeemaschine, Beziehungsnetz) und <b>affektiv</b> (die Gefühle betreffend).',
+   'Es fühlt sich an, als wäre man gar nie entlassen worden.'])+
+  box('amber','Sprachregelung','<p>Eine «konsequent durchgehaltene Sprachregelung» hilft den Entlassenen, sich halbwegs intakt zu fühlen:</p>'+ul(['«entlassen» heisst «trennt sich von seiner Firma»','«Stellensuche» heisst «Karrierefortsetzung»','man spricht von «Solidarität» und einem Wir-Gefühl','«Revolution» bedeutet eine radikale Umstrukturierung']))+
+  h4('Globalisierung, Leistungsdruck, Restrukturierung')+
+  tbl(['Begriff','Bedeutung','Im Stück'],[
+   ['Globalisierung','weltweite Vernetzung der Wirtschaft, internationale Konkurrenz','Bihler: die Schweiz soll «Global-Player» bleiben (S. 20 f.)'],
+   ['Leistungsdruck','immer mehr leisten, ständige Leistungsanalysen','Neuenschwander: Mitarbeiter arbeiten bis tief in die Nacht, «kein Platz mehr für Tennis» (S. 33)'],
+   ['Restrukturierung','Firma wird umgebaut, Stellen werden gestrichen','Bihler: «redimensionieren», Leistungsanalyse, Konkurrenz; Krause verliert seine Stelle']])+
+  box('blue','Ergänzung (nicht aus dem Unterricht)','<p>In den 1990er-Jahren gab es viele Fusionen, z.B. Ciba und Sandoz zu Novartis (1996). Neu war, dass auch Kader und Manager entlassen wurden.</p>')+
+  box('purple','Film aus dem Unterricht','<p>Befremdend: Es wird positiv darüber gesprochen, obwohl eine Entlassung das Schlimmste ist. Die Entlassung wird nicht sofort gesagt, das gibt ein falsches Gefühl.</p>')+
+  ex('Warum bezahlt eine Firma freiwillig für das Outplacement?','Sie will die Entlassung abfedern und verhindern, dass ein Konflikt ihr Ansehen beschädigt.')+
+  ex('Nenne zwei Wörter der Sprachregelung und was sie verdecken.','«trennt sich von seiner Firma» (verdeckt die Entlassung), «Karrierefortsetzung» (verdeckt die Stellensuche).')
+},
+/* ---------- 2a ---------- */
+{id:'theorien', cat:'theorie', lz:'Lernziel 2a', icon:'film', title:'Drei Theaterkonzeptionen',
+ goal:'Die zentralen Merkmale der Tragödientheorie nach Aristoteles (insbesondere Katharsis), des epischen Theaters nach Brecht (Verfremdung) und des postdramatischen Theaters erläutern.',
+ std:
+  h4('Aristoteles (Tragödie)')+ul([
+   'Ständeklausel: Figuren aus der Oberschicht.',
+   'Fünf Akte, drei Einheiten (Ort, Zeit, Handlung), Verse, Held stirbt.',
+   '<b>Katharsis</b> = Reinigung der Seele durch <b>phobos</b> (Furcht) und <b>eleos</b> (Mitleid).'])+
+  h4('Brecht (episches Theater)')+ul([
+   'Zuschauer soll <b>nicht mitfühlen</b>, sondern <b>kritisch denken</b>.',
+   '<b>Verfremdung</b>: Bekanntes wird fremd gemacht.'])+
+  h4('Lehmann (postdramatisches Theater, 1999)')+ul([
+   '<b>Zustände statt Handlung</b>: Was wird erfahrbar?',
+   'Theatermittel werden selbständig (Sprache, Körper, Rhythmus).',
+   'Das Publikum stellt die Zusammenhänge selbst her.']),
+ full:
+  h4('Tragödie nach Aristoteles (384-322 v. Chr.)')+
+  ul([
+   'Figuren gehören zur Oberschicht (Könige, Adlige): <b>Ständeklausel</b>. Je höher die Figur, desto tiefer der Fall.',
+   'Inhalte aus der griechischen Mythologie, aufgeführt an religiösen Festen (Dionysos).',
+   'Fünf Akte, Wendepunkt in der Mitte, der Held stirbt, tragisches Ende.',
+   '<b>Drei Einheiten</b>: Ort, Zeit (höchstens 24 Stunden), Handlung (keine Nebenhandlungen).',
+   'Sprache in Versen, hoher Stil. Der <b>Chor</b> kommentiert das Geschehen.'])+
+  def('Katharsis','Reinigung der Seele des Zuschauers.','Katharsis = phobos (Furcht vor der Leidenschaft) + eleos (Mitleid mit dem Helden)')+
+  steps(['Der Held kann seine Affekte nicht kontrollieren.','Er wird hart bestraft.','Der Zuschauer erschrickt (phobos) und hat Mitleid (eleos): «das könnte mir auch passieren».','Katharsis: Befreiung wie in einer Therapie und warnendes Beispiel.'],3)+
+  box('green','Zwei Wirkungen der Katharsis','<p><b>Befreiung</b>: emotionale Entspannung nach dem Schrecken. <b>Warnendes Beispiel</b>: Abschreckung, man verhält sich besser in der Gemeinschaft.</p>')+
+  h4('Episches Theater nach Brecht')+
+  box('blue','Ergänzung (nicht aus dem Unterricht)','<p>Die Infos zu Brecht kommen nicht aus den Unterrichtsunterlagen.</p>')+
+  ul([
+   'Gegenmodell zu Aristoteles: keine Einfühlung, keine Katharsis, sondern <b>kritisch nachdenken</b>.',
+   '<b>Verfremdung (V-Effekt)</b>: Bekanntes wird fremd gemacht, damit man es hinterfragt.',
+   'Mittel: Erzähler, Lieder, Schilder, Schauspieler fallen aus der Rolle, einzelne Szenen, offener Schluss.',
+   'Ziel: zeigen, dass man die Gesellschaft <b>verändern</b> kann.'])+
+  h4('Postdramatisches Theater nach Hans-Thies Lehmann (1999)')+
+  tbl(['Traditionell: Handlung','Postdramatisch: Zustand'],[
+   ['Was geschieht?','Was wird erfahrbar?'],
+   ['Wie entwickelt sich der Konflikt?','In welcher Verfassung befindet sich der Mensch?'],
+   ['Welche Folgen hat eine Entscheidung?','Was wird über den Menschen und seine Lebenswelt sichtbar?'],
+   ['Was geschieht als Nächstes?','Was bedeutet das, was ich gerade sehe und höre?']])+
+  h4('Verselbständigung der Theatermittel')+
+  tbl(['Theatermittel','Beispiel aus Top Dogs','Eigene Bedeutung'],[
+   ['Sprache','«Schlacht der Wörter»','Managersprache wird selbst kritisiert'],
+   ['Körper und Bewegung','Gangübungen','zeigt Fremdbestimmung und Entfremdung'],
+   ['Rhythmus','Aneinanderreihung von Begriffen','Hektik, Konkurrenz, Aggressivität'],
+   ['Wiederholung','wiederkehrende Wörter und Bewegungen','Mechanisierung des Verhaltens'],
+   ['Stimme und Klang','«Die grosse Klage»','bedrohliche, apokalyptische Stimmung'],
+   ['Montage','Träume, Märchen, Rollenspiele, Bibelzitate','Publikum muss Zusammenhänge herstellen']])+
+  box('purple','Bild der Explosion','<p>Im traditionellen Theater dient alles der Handlung. Im postdramatischen Theater «explodiert» diese Ordnung: alle Theatermittel stehen gleichberechtigt nebeneinander.</p>')+
+  ex('Was ist der Unterschied zwischen Handlung und Zustand nach Lehmann?','Handlung fragt, was geschieht und wie es weitergeht. Zustand fragt, was erfahrbar wird und in welcher Verfassung der Mensch ist.')
+},
+/* ---------- 2b ---------- */
+{id:'vergleich', cat:'theorie', lz:'Lernziel 2b', icon:'scale', title:'Vergleich und offene Form',
+ goal:'Die drei Theaterkonzeptionen hinsichtlich Aufbau und Wirkung vergleichen und mit «Top Dogs» in Beziehung setzen.',
+ std:
+  tbl(['','Aristoteles','Brecht','Postdramatisch'],[
+   ['Aufbau','geschlossen, 5 Akte','offen, einzelne Szenen','Montage aus Szenen'],
+   ['Wirkung','Katharsis','kritisch denken','Publikum deutet selbst']])+
+  h4('Top Dogs = offene Form (Klotz)')+ul([
+   'Lose Szenen nebeneinander, Szenen austauschbar, «Bauklötze».',
+   'Einzelne Personen weniger wichtig, es geht um <b>Kritik am System</b>.',
+   'Vielfalt der Sprache, Ellipsen, der Körper spricht mit.',
+   'Aber: alle Figuren haben dasselbe Bezugssystem (geschlossener Zug).']),
+ full:
+  tbl(['','Aristoteles','Brecht (Ergänzung)','Postdramatisch / Top Dogs'],[
+   ['Aufbau','geschlossen, 5 Akte, eine Handlung','offen, einzelne Szenen, unterbrochen','offen, Montage aus Szenen'],
+   ['Zentrum','Handlung und Konflikt des Helden','gesellschaftliche Verhältnisse','Zustände (Entfremdung, Fremdbestimmung)'],
+   ['Wirkung','Katharsis durch Furcht und Mitleid','Distanz, kritisch denken','Publikum deutet selbst']])+
+  h4('Offene und geschlossene Form nach Volker Klotz')+
+  tbl(['Merkmal','Geschlossen (Antike)','Offen (z.B. Woyzeck)'],[
+   ['Handlung','eine Handlung, ohne Sprünge','mehrere Stränge, sprunghaft, Lücken'],
+   ['Zeit','etwa 24 Stunden','weite, teils unbestimmte Zeit'],
+   ['Raum','kaum Ortswechsel','viele Orte, Raum charakterisiert die Figuren'],
+   ['Personen','gleicher Stand, Ständeklausel','alle Schichten, auch unfreie Menschen'],
+   ['Sprache','Vers, hoher Stil','Alltagssprache, Ellipsen, der Körper spricht mit']])+
+  h4('Warum Top Dogs offen ist (mit Begründung)')+
+  ul([
+   '<b>Lose Szenen</b> (Fälle, Träume, Märchen, Klage), mehrere Stränge, austauschbar wie «Bauklötze»: es geht nicht um eine Geschichte, sondern um viele Beispiele für dasselbe Problem.',
+   '<b>Wenig Entwicklung der Figuren</b>, dramatische Augenblicke: die Manager stecken fest.',
+   '<b>Einzelne Personen sind nicht so wichtig</b>: das Stück zeigt <b>Kritik am System</b>.',
+   '<b>Zeit unklar</b>, das Stück wäre versetzbar: das Problem ist allgemein.',
+   '<b>Vielfalt der Sprache</b>: Managersprache, Klage (Geschrei) und Rollenspiel (Dialog), viele Ellipsen.',
+   '<b>Der Körper spricht mit</b>: Gangübungen nach Regieanweisung.'])+
+  box('amber','Aber auch geschlossene Züge','<p>Alle Figuren haben dasselbe Bezugssystem (Manager). Das zeigt ein festes, unveränderbares System, das von aussen brüchig wirkt.</p>')+
+  h4('Brecht-Elemente in Top Dogs (Ergänzung)')+
+  ul([
+   'Rollenspiele (Spiel im Spiel): man sieht, wie eine Entlassung «gemacht» wird.',
+   'Groteske Übertreibung (Müllers Traum, die Nase fliegt neben dem Chef): man lacht und denkt nach.',
+   'Umgeschriebene Märchen und die «Schlacht der Wörter» machen Vertrautes fremd.',
+   'Keine Lösung am Schluss.'])+
+  ex('Begründe mit zwei Merkmalen, warum Top Dogs eine offene Form hat.','Zum Beispiel: lose, austauschbare Szenen statt einer Handlung; vielfältige Sprache mit Ellipsen; Kritik am System statt Schicksal einer Hauptfigur.')
+},
+/* ---------- 3a ---------- */
+{id:'figuren', cat:'lekt', lz:'Lernziel 3a', icon:'users', title:'Inhalt, Titel und Figuren',
+ goal:'Inhalt, Aufbau, Titel und zentrale Figuren des Dramas erläutern und interpretieren (äusserer Schein und inneres Sein).',
+ std:
+  ul([
+   'Entlassene Spitzenmanager machen in der <b>New Challenge Company</b> Übungen.',
+   'Wichtige Szenen: Gipfelkonferenz, Rollenspiel, Schlacht der Wörter, Camp, Träume (8), Märchen (10), Die grosse Klage.',
+   '<b>Titel</b>: «Top Dog» = der Ranghöchste; ironisch, weil sie jetzt aussortiert sind.',
+   '<b>Schein und Sein</b>: im Camp zuerst als Manager, dann als Privatmensch.'])+
+  h4('Figuren kurz')+ul([
+   '<b>Déer</b>: zwölf Jahre Swissair, definiert sich über die Arbeit.',
+   '<b>Neuenschwander</b>: Freizeitgestaltung Grossbank, redet nur vom Porsche.',
+   '<b>Tschudi</b>: spielt sich ein falsches Leben vor.',
+   '<b>Bihler</b>: Manager- und Kriegssprache.']),
+ full:
+  h4('Inhalt und Aufbau')+
+  box('blue','Ergänzung (nicht aus dem Unterricht)','<p>Uraufführung 1996, Theater am Neumarkt Zürich. Es gibt keine durchgehende Geschichte und keine Lösung.</p>')+
+  steps([
+   '<b>Gipfelkonferenz</b>: Déer kommt an und weiss noch nicht, dass er entlassen ist.',
+   '<b>Rollenspiel</b> «Heute sind wieder die Churchills gefragt»: Bihler entlässt Tschudi, dann Rollentausch.',
+   '<b>Schlacht der Wörter</b>: Managementbegriffe prallen aufeinander.',
+   '<b>4. Szene Camp</b>: Fälle Müller, Wrage, Neuenschwander, Tschudi, Krause, Manöverkritik.',
+   '<b>8 Träume</b>, <b>10 Märchen</b> und Bihlers Utopie.',
+   '<b>Die grosse Klage</b> (S. 76-84).'],3)+
+  h4('Der Titel')+
+  ul(['«Top Dog» ist englisch für den Ranghöchsten, den Gewinner. Das Gegenteil ist «Underdog» (Ergänzung).',
+      'Ironisch: die Top Dogs sind jetzt selbst aussortiert.',
+      'Auch «Gipfelkonferenz» ist ironisch: klingt nach höchster Ebene, ist aber ein Büro für Entlassene; «Gipfel» gibt es nur noch als Gipfeli zum Frühstück.'])+
+  h4('Äusserer Schein und inneres Sein (4. Szene Camp)')+
+  tbl(['Fall','als Manager','als Privatmensch'],[
+   ['Müller','S. 29-31','S. 47'],['Wrage','S. 31 f.','S. 45 f.'],['Neuenschwander','S. 32 f.','S. 46 f.'],['Tschudi','S. 34','S. 44 f.'],['Krause','S. 35-41','']])+
+  h4('Déer')+
+  quote('Ich bin seit zwölf Jahren bei der Swissair.','Déer, S. 8')+
+  quote('Ich war immerhin Abteilungsleiter.','Déer, S. 9')+
+  ul(['Noch professionell: «Die oberste Etage hat mich gebeten» (S. 8, Z. 18), weil er nichts von der Entlassung weiss.',
+      'Seine lange Betriebszugehörigkeit ist Teil seiner Identität; sein Wert hängt an der Position.'])+
+  h4('Neuenschwander (Psychogramm)')+
+  ul(['Leitete die Freizeitgestaltung einer Grossbank (Schwimmen, Sauna, Tennis).',
+      'Die Mitarbeiter mussten mehr arbeiten, hatten keine Zeit mehr für Tennis; dann wurde er entlassen.',
+      'Reagiert kaum, erzählt nur von seinem neuen schwarzen Porsche 911. Seine Frau ist weg und hat den Golf GTI mitgenommen.',
+      'Er setzt sich jeden Morgen in den Porsche und lässt den Motor aufheulen, fährt aber nie.'])+
+  quote('Ich mochte den eigentlich. Hatte so was Herzliches.','Neuenschwander über den Golf GTI, S. 46')+
+  h4('Tschudi')+
+  ul(['Lebt den Alltag trotz Entlassung weiter, spielt sich ein falsches Leben vor (S. 44, Z. 21-22).',
+      'War in illegale Tätigkeiten verwickelt, die Polizei kam (S. 44, Z. 8-13).',
+      'Sagt, die Familie gebe ihm viel, schlägt aber am Ende seine Frau (S. 34, Z. 25; S. 45, Z. 10-13).'])+
+  ex('Was zeigt Neuenschwanders Porsche über ihn?','Er verdrängt die Entlassung und redet sich Glück ein. Der Schein (Luxusauto) verdeckt das innere Sein (Verlust, Einsamkeit).')
+},
+/* ---------- 3b ---------- */
+{id:'sprache', cat:'lekt', lz:'Lernziel 3b', icon:'message', title:'Sprache, Komik, Ironie',
+ goal:'Ausgewählte Textstellen sprachlich und inhaltlich analysieren (Managersprache, Komik, Ironie, «Schlacht der Wörter» etc.).',
+ std:
+  ul([
+   '<b>Managersprache</b>: Restrukturierung, Effizienz, Optimierung, Strategie, Budget.',
+   'Wirkt professionell, <b>verdeckt Unsicherheit</b>.',
+   '<b>Bihler</b>: Kriegssprache (Krieg, Generäle, Flammenwerfer), Churchill als Retter.',
+   '<b>Schlacht der Wörter</b>: Begriffe aneinandergereiht, die Figuren bekämpfen sich selbst.',
+   '<b>Ironie</b>: Titel «Gipfelkonferenz».']),
+ full:
+  h4('Managersprache')+
+  ul(['Wörter aus der Welt der Topmanager: Restrukturierung, Outplacement, Effizienz, Optimierung, Strategie, Budget.',
+      'Fachwörter wirken professionell und sollen die Unsicherheit ausgleichen.'])+
+  h4('Bihlers Sprache (S. 20-22)')+
+  ul(['<b>Managersprache</b>: redimensionieren, Leistungsanalyse, Konkurrenz.',
+      '<b>Kriegssprache</b>: Krieg, Generäle, Flammenwerfer, «Infanterienester plattgefahren», «draufhalten».',
+      'Er sieht die Welt unsicher und hart, denkt schwarz-weiss.',
+      'Churchill steht für den Retter. Bihler überspitzt die Wirtschaftslage und projiziert sie auf den Krieg.'])+
+  h4('Schlacht der Wörter')+
+  ul(['Verwirrende Fachwörter wirken professionell und verdecken Unsicherheit.',
+      'Die Aneinanderreihung wirkt wie ein Kampf: die Figuren bekämpfen sich selbst, durch Projektion gegen andere in der gleichen Lage.',
+      'Es geht ums Macht demonstrieren.'])+
+  box('green','So könnte man sie inszenieren','<p>Gedränge auf der Bühne, alle reden aneinander vorbei, von leise bis laut.</p>')+
+  h4('Komik und Ironie')+
+  ul(['Titel «Gipfelkonferenz»: höchste Ebene vs. Büro für Entlassene.',
+      'Sprachregelung des Outplacements: schöne Wörter für eine Entlassung.',
+      'Groteske in den Träumen: Müllers Chef fliegt neben seiner eigenen Nase her.'])+
+  box('purple','Formulierungshilfen für die Prüfung','<p>«Die Wortwahl verdeutlicht …», «Aus der Textstelle geht hervor, dass …», «Die Regieanweisung unterstreicht …». Zitat kurz vorlesen, dann vom Wortlaut her analysieren und deuten.</p>')+
+  ex('Warum benutzt Bihler Kriegssprache?','Er erlebt die Wirtschaft als harten Kampf und überspitzt die Lage. Die Kriegswörter lassen ihn stark wirken und verdecken seine Unsicherheit.')
+},
+/* ---------- 3c ---------- */
+{id:'rollen', cat:'lekt', lz:'Lernziel 3c', icon:'activity', title:'Rollenspiele, Körper, Entfremdung',
+ goal:'Die Funktion der Rollenspiele und Körperübungen erläutern und mit Identität, Entfremdung, Fremd- und Selbstbestimmung sowie der Marionettenmetapher bei Grosz verknüpfen.',
+ std:
+  h4('Rollenspiel')+ul([
+   'Bihler als Chef: Tschudi ruhe sich auf seinen Lorbeeren aus; bietet einen Teilzeitvertrag an.',
+   'Bihler als Entlassener: aggressiv, uneinsichtig, betont sein Know-how.',
+   'Nutzen: mit der Situation umgehen, Emotionen haben Platz.'])+
+  h4('Entfremdung und Fremdbestimmung')+ul([
+   'Jaeggi: gestörter Selbst- und Weltbezug, «das Leben lebt ihn».',
+   '<b>Gangübungen</b> machen den Zustand der Fremdbestimmung am Körper sichtbar.',
+   '«an einem Faden am Himmel befestigt»: wie eine <b>Marionette</b> (Grosz).',
+   'Eher <b>Anpassung</b> als Selbstbestimmung.']),
+ full:
+  h4('Das Rollenspiel (Spiel im Spiel)')+
+  tbl(['','Bihler als Chef','Bihler als Entlassener'],[
+   ['Argumente','Tschudi bringe zu wenig Leistung, ruhe sich auf Lorbeeren aus (Leistungsanalyse von Kinley und Finley, S. 20)','betont sein Know-how, redet Jüngere schlecht (S. 22), habe alle Qualitäten (S. 23)'],
+   ['Haltung','wirkt professionell, aber überheblich; Tschudi ist für ihn wie ein Punkt auf der To-do-Liste','aggressiv und uneinsichtig'],
+   ['Wörter','Managersprache, sarkastisch, herablassend','aggressiv und kräftig'],
+   ['Taktik','«nicht persönlich», andere Zeiten, Schweiz soll Global-Player bleiben; Teilzeitvertrag (S. 21)','wehrt sich mit denselben Argumenten wie Tschudi']])+
+  ul(['Tschudi bleibt ruhig, gelassen und menschlich.',
+      'Nutzen: Es hilft, mit der Situation umzugehen; ein Ort, wo man aufgefangen wird und Emotionen Platz haben.'])+
+  h4('Entfremdung nach Rahel Jaeggi')+
+  def('Entfremdung','Gestörter Selbst- und Weltbezug: man fühlt sich fremd gegenüber dem eigenen Leben, den eigenen Handlungen und Wünschen.','«Nicht er lebt sein Leben, sondern das Leben lebt ihn.»')+
+  ul(['Kontrollverlust; Grunderfahrung der Moderne (z.B. Kommerzialisierung).',
+      'Faktoren: nicht auf eigenes Handeln achten, nach der Gesellschaft handeln, schnelle Veränderung, Zuschauer im eigenen Leben sein.'])+
+  tbl(['Figur','Zeichen der Entfremdung'],[
+   ['Neuenschwander','«Ich bin mit dem Porsche keinen Meter gefahren» (S. 47): verdrängt die Entlassung; Tennis gab ihm Struktur (S. 33)'],
+   ['Tschudi','spielt sich ein falsches Leben vor (S. 44); Gefühle und Verhalten passen nicht zusammen'],
+   ['Bihler (Traum 8.6)','weiss nicht mehr, wie seine Frau riecht, kennt sie kaum noch (S. 67)']])+
+  h4('Körperübungen: Fremdbestimmung sichtbar machen')+
+  ul(['Bei den Gangübungen geschieht kaum Handlung. Die Figuren bewegen sich nach Anweisungen durch den Raum.',
+      'Trotzdem wird der <b>Zustand der Fremdbestimmung</b> durch den Körper sichtbar und erfahrbar (Lehmann).'])+
+  quote('an einem Faden am Himmel befestigt','Tschudis Anweisung an Déer, S. 48 f.')+
+  h4('Die Marionette bei Grosz')+
+  box('blue','Ergänzung (Arbeitsblatt und eigene Deutung)','<p>George Grosz, «Gottgewollte Abhängigkeit», 1921 (Mappe «Das Gesicht der herrschenden Klasse»).</p>')+
+  ul(['Ein riesiger, dicker Kapitalist mit einer hohen Zahl auf der Brust zieht die Fäden.',
+      'An den Fäden hängen Militär, Kirche, Beamte und Arbeiter; im Hintergrund Fabrik, Kanone, Galgen.',
+      'Kritik: das Geld steuert alle. Der Titel ist ironisch: die Abhängigkeit ist nicht von Gott gewollt, sondern gemacht.'])+
+  box('purple','Verknüpfung mit Top Dogs','<p>Die Manager hielten sich für mächtig, sind aber selbst <b>Marionetten der Marktlogik</b>. Die Übungen machen sie eher wieder fit für dasselbe System: <b>Anpassung statt Selbstbestimmung</b>.</p>')+
+  ex('Helfen die Übungen den Managern, selbstbestimmter zu werden?','Eher nicht: sie helfen kurzfristig, aber sie trainieren vor allem die Wirkung nach aussen. Die Manager bleiben an den Fäden, nun zieht der Arbeitsmarkt daran.')
+},
+/* ---------- 3d ---------- */
+{id:'traeume', cat:'lekt', lz:'Lernziel 3d', icon:'moon', title:'Träume, Märchen, Utopie',
+ goal:'Träume, Märchen und Utopie interpretieren, die Märchen mit ihren Vorlagen vergleichen und deren Bezug zur Marktlogik erläutern.',
+ std:
+  ul(['Träume und Märchen sind ein <b>Gegenkonzept</b> zu den Anforderungen, zeigen aber die <b>Marktlogik</b>.',
+      'Sie bleiben unkommentiert: das Publikum muss deuten.'])+
+  h4('Träume (Kapitel 8)')+ul([
+   '<b>Krause</b>: will helfen wie Henri Dunant, tut aber nichts.',
+   '<b>Déer</b>: Zoo, Gorillas wirken lebendig, Manager haben «Glasaugen».',
+   '<b>Wrage</b>: «Waffen der Frau», vor allem der Kopf.',
+   '<b>Jenkins</b>: Büro aus Glas, will Anerkennung der Mutter.',
+   '<b>Bihler</b>: Honeymoon-Suite, hört seiner Frau nicht zu.',
+   '<b>Müller</b>: stösst den Chef von der Nordwand.'])+
+  h4('Märchen (Kapitel 10)')+ul([
+   '<b>Hans im Glück</b> (Neuenschwander): wünscht sich, selbst gekündigt zu haben.',
+   '<b>Von den Vätern und Söhnen</b> (Müller): Sohn wird selbständig.',
+   '<b>Fischer und seine Frau</b> (Krause): immer mehr wollen, alles verlieren.',
+   '<b>Bihlers Utopie</b>: keine Unterordnung, jeder so viel, wie er braucht.']),
+ full:
+  box('amber','Wichtig','<p>Die Träume und Märchen bilden ein <b>Gegenkonzept</b> zu den Anforderungen. Trotzdem zeigen sie die Ausrichtung auf <b>Marktsystem und Marktlogik</b>: die Manager sind auf ihre Rolle fixiert. Alles bleibt im Stück <b>unkommentiert</b>.</p>')+
+  h4('Die Träume (Kapitel 8)')+
+  tbl(['Traum','Inhalt','Was er zeigt'],[
+   ['8.1 Krause','will Menschen helfen wie Henri Dunant, liest aber nur im Internet über das Leid (Bosnien usw.); macht Bungee-Jumping (S. 61)','ironisch: Denken und Handeln passen nicht zusammen; egoistisch, bleibt auf Distanz'],
+   ['8.3 Déer','will nicht zurück in die Arbeitswelt (S. 62); im Zoo fühlt man sich frei; Gorillas wirken lebendig, Manager haben «Glasaugen» (S. 63); will seiner Frau einen Gorillafellmantel schenken','fühlt sich im Beruf gefangen, sucht etwas Echtes; die Ehe ist kalt geworden'],
+   ['8.4 Wrage','«Waffen der Frau»: Aussehen, aber vor allem der Kopf (S. 64)','selbstbewusst, ehrgeizig, kämpferisch; musste sich in einer Männerwelt durchsetzen'],
+   ['8.5 Jenkins','«Büro aus Glas», ein «Jenkins Building» mit all ihren Firmen (S. 65); die Mutter sagte, sie lande in der «Sozialhilfe» (S. 66)','will mit Erfolg die Anerkennung der Mutter; ehrgeizig, aber verletzt'],
+   ['8.6 Bihler','Honeymoon-Suite: die Frau steht seit 20 Jahren klaglos an seiner Seite wie ein «Kamerad» (S. 67); er weiss nicht mehr, wie sie riecht; sie will in die Berge, er hört nicht zu (S. 68)','Entfremdung in der Ehe; ersetzt Zeit durch Geschenke; egoistisch'],
+   ['8.7 Müller','stösst den Chef bei einer Bergwanderung in die Tiefe, die Nase wird weggerissen (S. 69 f.)','Rache und Machtwechsel; Wut wird nur im Traum verarbeitet']])+
+  quote('Ich komme zurück. Und ich komme durchs Hauptportal zurück.','Wrage, S. 65')+
+  quote('Er hat das Schicksal gefunden, das ihm seine ganze Belegschaft gewünscht hat.','Müller, S. 70')+
+  box('purple','Müllers Traum genauer','<p>Das schöne Wetter («Wunderbarer Sommertag … klare Luft. Fernsicht.», S. 69) steht im Kontrast zur Brutalität. Die Nase steht für die Arroganz des Chefs, die weggerissen wird. Sonst ruft der Chef «Müller!» und Müller gehorcht; jetzt verweigert sich Müller: «Aber es hat sich ausgemüllert, Herr Chef.»</p>')+
+  h4('Die Märchen (Kapitel 10) im Vergleich mit den Vorlagen')+
+  tbl(['Märchen','Vorlage','Parallelen / Unterschiede','Bezug zur Figur'],[
+   ['10.1 Hans im Glück (Neuenschwander)','Grimm: Lohn ein Goldklumpen, Tausch gegen Pferd, Kuh, Schwein, Gans, Schleifsteine; diese fallen in den Brunnen, Hans ist froh','beide kündigen freiwillig, bekommen Gold, sind glücklich, wollen zur Mutter; bei Widmer arbeitet Hans «in irgendeiner Firma» (S. 72)','wünscht sich, wie Hans zu sein: wurde aber entlassen, hat keine Familie, redet sich Glück mit dem Porsche ein'],
+   ['10.2 Von den Vätern und Söhnen (Müller)','Gleichnis vom verlorenen Sohn (Lukas 15)','Sohn zieht fort; bei Widmer nur ein Sohn, er wird selbständig, schiesst einen Hirsch, wiederholt sich jede Generation; im Gleichnis bleibt der Sohn abhängig','nennt sich «emotional stabil» (S. 29), kämpft aber mit Übelkeit (S. 47); der Pfeil steht für seine Härte'],
+   ['10.3 Der Fischer und seine Frau (Krause)','Grimm: die Frau will immer mehr bis Gott sein und landet wieder im «Pisspott»','beide: Gier und Verlust; Top Dogs zeigt eher Machtstreben und wie schnell man die Position verliert','Krause war ehrgeizig, wollte immer mehr und verlor seine Stelle']])+
+  quote('De sitt allwedder inne Pisspott','Der Butt im Märchen von Krause, S. 74')+
+  h4('Bihlers Utopie (10.4, S. 74 f.)')+
+  def('Utopie','Vorstellung einer idealen Gesellschaft, die möglich erscheint.')+
+  ul(['Bedürfnisse stillen, «ohne uns niederzutreten im Kampf um immer mehr» (S. 74).',
+      'Keine Unterordnung: «die Frauen nicht den Männern untertan […] und die Männer nicht den Frauen» (S. 74).',
+      'Gleichberechtigung auch zwischen Mensch und Natur; Arbeiten, Kaufen und Verkaufen gibt es weiterhin.',
+      'Keine Entfremdung mehr: «Wir sind wir und fühlen uns als uns» (S. 75).',
+      'Schmerz und Leid bleiben, aber «keiner wird dann allein sein mit seinen Tränen» (S. 75).'])+
+  box('green','Bihler als Sprachrohr','<p>Als einziger erzählt Bihler kein Märchen. Er spricht aus, was allen Topmanagern fehlt (Vergleich mit seinem Traum 8.6).</p>')+
+  ex('Warum verändert Neuenschwander das Märchen «Hans im Glück»?','Er lässt Hans freiwillig kündigen und in einer Firma arbeiten, weil er sich wünscht, selbst so dazustehen. Ihm wurde gekündigt, und er hat niemanden, zu dem er zurückkann.')
+},
+/* ---------- 3e ---------- */
+{id:'klage', cat:'lekt', lz:'Lernziel 3e', icon:'flame', title:'Die grosse Klage (Apokalypse)',
+ goal:'Die biblischen Bezüge in «Die grosse Klage» (Apokalypse) und deren Wirkung erläutern.',
+ std:
+  ul(['<b>Apokalypse</b> = Weltuntergang; Offenbarung des Johannes 6,1-8.',
+      'Vier Reiter: weiss (Sieg), rot (Krieg), schwarz (Waage), fahl (Tod, Hunger).',
+      'Widmer <b>deutet die Reiter an</b> und stellt sie neben grosse Schweizer Unternehmen.',
+      'Wirkung: <b>bedrohliche, apokalyptische Stimmung</b>.']),
+ full:
+  def('Apokalypse','Weltuntergang, Untergang der Menschheit.','Bibeltext: Offenbarung des Johannes 6,1-8')+
+  tbl(['Reiter','In der Bibel','Deutung in Top Dogs'],[
+   ['weisses Pferd','Bogen, Krone, zieht siegreich aus','Sieg und Gewinn; der Grosse und Mächtige gewinnt sogar im Untergang'],
+   ['rotes Pferd','nimmt den Frieden, grosses Schwert','Krieg; Menschen töten sich gegenseitig'],
+   ['schwarzes Pferd','Waage in der Hand','versteckte Gerechtigkeit; der Kapitalist glaubt noch im Untergang an Profit'],
+   ['fahles Pferd','heisst Tod, die Hölle folgt','Tod und Hunger']])+
+  ul(['<b>Wie zitiert Widmer?</b> Er deutet die Reiter nur an, man erkennt aber trotzdem, welcher gemeint ist.',
+      '<b>Einbettung in eine Liste grosser Schweizer Unternehmen</b>: die Unternehmen spiegeln die Reiter. Sie zeigen, was sie Einzelnen und der ganzen Welt antun: Realität von Angst und Zerstörung, Bezug zu aktuellen Themen.'])+
+  box('red','Wirkung','<p>Bibelzitate und ausgerufene Firmennamen erzeugen eine <b>bedrohliche, apokalyptische Atmosphäre</b> (Stimme und Klang nach Lehmann). Die Klage wird als Geschrei gesprochen.</p>')+
+  ex('Was bewirkt es, dass die Reiter neben Schweizer Unternehmen stehen?','Die Wirtschaft wirkt wie der Weltuntergang: die Unternehmen bringen Sieg für wenige, Krieg, Ungerechtigkeit und Tod.')
+},
+/* ---------- 3f ---------- */
+{id:'kritik', cat:'lekt', lz:'Lernziel 3f', icon:'globe', title:'Gesellschaftskritik und Aktualität',
+ goal:'Widmers Gesellschafts- und Wirtschaftskritik herausarbeiten und deren Aktualität beurteilen.',
+ std:
+  ul(['Widmer kritisiert eine Wirtschaft, die Menschen nur nach <b>Leistung</b> bewertet und sie <b>entfremdet</b>.',
+      'Die Sprache des Outplacements beschönigt die Entlassung.',
+      '<b>Böll</b>: Tourist (immer mehr arbeiten) gegen Fischer (schon jetzt zufrieden).',
+      'Aktuell: Stellenabbau, KI, Managersprache, Burn-out.']),
+ full:
+  h4('Widmers Kritik')+
+  ul(['Entfremdung, Identitätsverlust und Fremdbestimmung werden erfahrbar gemacht (Lehmann).',
+      'Die Sprache des Outplacements beschönigt die Entlassung.',
+      'Die Manager sind Marionetten der Marktlogik; selbst ihre Träume und Märchen drehen sich um Erfolg, Macht und Geld.',
+      'Die grosse Klage stellt Unternehmen neben die apokalyptischen Reiter.'])+
+  h4('Vergleichstext: Heinrich Böll, «Anekdote zur Senkung der Arbeitsmoral»')+
+  def('Anekdote','Kurze, pointierte Geschichte.')+
+  tbl(['','Tourist','Fischer'],[
+   ['Konzeption von Arbeit','immer mehr arbeiten und wachsen (Motor, Kutter, Kühlhaus, Hubschrauber), um später einmal ruhig zu dösen','arbeitet so viel, wie er braucht'],
+   ['Ergebnis','ist am Schluss nachdenklich, «nur ein wenig Neid»','döst schon jetzt zufrieden im Hafen']])+
+  box('green','Verbindung zu Top Dogs','<p>Die Manager leben wie der Tourist: immer mehr. Bihlers Utopie («jeder so viel, wie er braucht») erinnert dagegen an den Fischer.</p>')+
+  h4('Aktualität')+
+  box('blue','Ergänzung (nicht aus dem Unterricht)','<p>Beispiele, um die Aktualität zu beurteilen:</p>'+ul(['Credit Suisse 2023 von der UBS übernommen, Tausende Stellen abgebaut, auch im Kader.','KI und Automatisierung bedrohen heute auch Bürojobs.','Managersprache gibt es noch: «Freisetzung», «Rightsizing».','Identität über den Job, Leistungsdruck und Burn-out sind aktuelle Themen.']))+
+  ex('Ist Top Dogs heute noch aktuell? Begründe kurz.','Ja: Stellenabbau, Leistungsdruck und beschönigende Managersprache gibt es weiterhin. Nur Details wie Swissair oder Fax wirken alt.')
+},
+/* ---------- 4 ---------- */
+{id:'inszenierung', cat:'insz', lz:'Lernziel 4', icon:'eye', title:'Sprache, Körper, Regie',
+ goal:'Das Zusammenspiel von Sprache, Körper, Bewegung und Regieanweisungen analysieren sowie Inszenierungsmöglichkeiten und deren Wirkung erläutern.',
+ std:
+  ul(['Nicht nur die Sprache, auch <b>Körper, Rhythmus und Stimme</b> tragen Bedeutung.',
+      'Gangübungen nach Regieanweisung: Fremdbestimmung wird sichtbar.',
+      'Schlacht der Wörter: Gedränge, aneinander vorbei, leise bis laut.',
+      'Die grosse Klage: Geschrei erzeugt Bedrohung.']),
+ full:
+  tbl(['Element','Beispiel','Wirkung'],[
+   ['Sprache','Schlacht der Wörter, Managersprache','verdeckt Unsicherheit, wirkt wie ein Kampf'],
+   ['Körper und Bewegung','Gangübungen nach Regieanweisung','Fremdbestimmung wird am Körper sichtbar'],
+   ['Rhythmus und Wiederholung','aneinandergereihte Begriffe','Hektik, Aggressivität, Mechanisierung'],
+   ['Stimme und Klang','Die grosse Klage (Geschrei)','bedrohliche Stimmung'],
+   ['Dialog','Rollenspiel','normaler Dialog, Spiel im Spiel']])+
+  h4('Inszenierungsideen')+
+  ul(['<b>Schlacht der Wörter</b>: Gedränge auf der Bühne, alle reden aneinander vorbei, die Lautstärke steigt von leise bis laut, Macht demonstrieren.',
+      '<b>Gangübungen</b>: die Figur spürt ihren Körper nach den Angaben der Regie; wenig Handlung, aber der Zustand wird erfahrbar.',
+      '<b>Beobachten im Film</b>: Sprechtempo, Lautstärke, Betonung, Mimik, Gestik und Bewegung.'])+
+  box('amber','Prüfungstipp','<p>Bei Regieanweisungen immer fragen: Was macht der Körper, und was sagt das über den Zustand der Figur? Formulierung: «Die Regieanweisung unterstreicht …».</p>')+
+  ex('Wie wird aus einer Aufzählung von Managementbegriffen eine «Schlacht»?','Durch Tempo, steigende Lautstärke, Gedränge und Aneinander-vorbei-Reden. Die Wörter werden wie Waffen eingesetzt.')
+}
+];
+
+/* =====================================================================
+   CONTENT: FLASHCARDS
+   ===================================================================== */
+const FLASH = [
+ {t:'Begriff', q:'Outplacement', a:'Büro, das entlassene Manager logistisch und affektiv betreut. Die frühere Firma bezahlt, um die Entlassung abzufedern.'},
+ {t:'Begriff', q:'logistisch / affektiv', a:'logistisch: organisatorisch (Büro, Telefon). affektiv: die Gefühle betreffend.'},
+ {t:'Sprache', q:'Was heisst «Karrierefortsetzung»?', a:'Beschönigendes Wort des Outplacements für die Stellensuche.'},
+ {t:'Figur', q:'Déer', a:'Zwölf Jahre bei der Swissair, Abteilungsleiter. Definiert sich über die Arbeit. Traum: Zoo und Gorillas.'},
+ {t:'Figur', q:'Neuenschwander', a:'Freizeitgestaltung einer Grossbank. Redet nur vom Porsche, den er nie fährt. Märchen: Hans im Glück.'},
+ {t:'Figur', q:'Bihler', a:'Manager- und Kriegssprache, entlässt im Rollenspiel Tschudi. Traum: Honeymoon-Suite. Erzählt die Utopie.'},
+ {t:'Figur', q:'Tschudi', a:'Ruhig im Rollenspiel. Spielt sich ein falsches Leben vor, schlägt am Ende seine Frau.'},
+ {t:'Figur', q:'Müller', a:'Traum: stösst den Chef von der Nordwand. Märchen: Von den Vätern und Söhnen.'},
+ {t:'Figur', q:'Krause', a:'Traum: will helfen wie Henri Dunant, tut nichts. Märchen: Der Fischer und seine Frau.'},
+ {t:'Figur', q:'Wrage und Jenkins', a:'Wrage: «Waffen der Frau», kommt «durchs Hauptportal zurück». Jenkins: Büro aus Glas, will Anerkennung der Mutter.'},
+ {t:'Thema', q:'Entfremdung (Jaeggi)', a:'Gestörter Selbst- und Weltbezug. «Nicht er lebt sein Leben, sondern das Leben lebt ihn.»'},
+ {t:'Thema', q:'Äusserer Schein und inneres Sein', a:'Im Camp erzählen die Figuren zuerst als Manager (Schein), dann als Privatmensch (Sein).'},
+ {t:'Thema', q:'Marionettenmetapher', a:'Grosz: der Kapitalist zieht die Fäden. Top Dogs: die Manager sind Marionetten der Marktlogik. Tschudi: «an einem Faden am Himmel befestigt».'},
+ {t:'Theorie', q:'Katharsis', a:'Reinigung der Seele durch phobos (Furcht) und eleos (Mitleid). Wirkung: Befreiung und warnendes Beispiel.'},
+ {t:'Theorie', q:'Ständeklausel', a:'In der Tragödie stammen die Figuren aus der Oberschicht (Könige, Adlige).'},
+ {t:'Theorie', q:'Drei Einheiten', a:'Ort, Zeit (höchstens 24 Stunden) und Handlung.'},
+ {t:'Theorie', q:'Verfremdung (Brecht)', a:'Bekanntes wird fremd gemacht, damit das Publikum kritisch denkt statt mitzufühlen.'},
+ {t:'Theorie', q:'Postdramatisches Theater', a:'Lehmann: Zustände statt Handlung, Theatermittel verselbständigen sich, Publikum stellt Zusammenhänge her.'},
+ {t:'Theorie', q:'Warum ist Top Dogs eine offene Form?', a:'Lose, austauschbare Szenen, wenig Entwicklung, Kritik am System, Vielfalt der Sprache, der Körper spricht mit.'},
+ {t:'Szene', q:'Ironie von «Gipfelkonferenz»', a:'Klingt nach höchster Ebene, ist aber ein Büro für Entlassene. «Gipfel» nur noch wegen der Gipfeli.'},
+ {t:'Szene', q:'Schlacht der Wörter', a:'Managementbegriffe aneinandergereiht. Die Figuren bekämpfen sich und verdecken ihre Unsicherheit.'},
+ {t:'Szene', q:'Die grosse Klage', a:'Apokalyptische Reiter neben Schweizer Unternehmen. Bedrohliche Stimmung durch Bibelzitate und Firmennamen.'},
+ {t:'Szene', q:'Bihlers Utopie', a:'Keine Unterordnung, Bedürfnisse stillen ohne Kampf um immer mehr, «Wir sind wir und fühlen uns als uns».'},
+ {t:'Vergleich', q:'Böll: Tourist und Fischer', a:'Tourist: immer mehr arbeiten, um später zu dösen. Fischer: arbeitet so viel, wie er braucht, und döst schon jetzt.'}
+];
+
+/* =====================================================================
+   CONTENT: MATCHING
+   ===================================================================== */
+const MATCH = [
+ {title:'Figuren und Träume', pairs:[
+  ['Krause','Henri Dunant und Internet'],['Déer','Gorillas im Zoo'],['Wrage','Waffen der Frau'],['Jenkins','Büro aus Glas'],
+  ['Bihler','Honeymoon-Suite'],['Müller','Chef von der Nordwand'],['Neuenschwander','Hans im Glück']]},
+ {title:'Theatertheorie', pairs:[
+  ['Aristoteles','Katharsis'],['Brecht','Verfremdung'],['Lehmann','Zustände statt Handlung'],['Klotz','offene und geschlossene Form'],
+  ['Ständeklausel','Figuren aus der Oberschicht'],['Montage','Szenen stehen nebeneinander'],['Chor','kommentiert das Geschehen']]},
+ {title:'Symbole und Bedeutungen', pairs:[
+  ['weisses Pferd','Sieg und Krone'],['rotes Pferd','Krieg'],['schwarzes Pferd','Waage'],['fahles Pferd','Tod und Hunger'],
+  ['Porsche','verdrängte Entlassung'],['Faden am Himmel','Fremdbestimmung des Körpers'],['Gipfelkonferenz','ironischer Szenentitel']]}
+];
+
+/* =====================================================================
+   CONTENT: FILL IN THE BLANK   ({answer|alternative})
+   ===================================================================== */
+const FITB = [
+ 'Katharsis entsteht durch {phobos|furcht} und {eleos|mitleid}.',
+ 'Das Outplacement unterstützt die Entlassenen logistisch und {affektiv}.',
+ 'Statt «Stellensuche» sagt man im Outplacement «{Karrierefortsetzung}».',
+ 'Déer war zwölf Jahre bei der {Swissair}.',
+ 'Nach Lehmann treten an die Stelle der Handlung {Zustände|zustaende}.',
+ 'Nach Volker Klotz hat Top Dogs eine {offene} Bauform.',
+ 'Die drei Einheiten nach Aristoteles sind Ort, Zeit und {Handlung}.',
+ 'Neuenschwander erzählt das Märchen «Hans im {Glück|glueck}».',
+ 'Die Karikatur von Grosz heisst «Gottgewollte {Abhängigkeit|abhaengigkeit}».',
+ 'Das Wort Apokalypse bedeutet {Weltuntergang}.',
+ 'Bei Brecht soll das Publikum durch {Verfremdung} kritisch denken.',
+ 'Neuenschwander war für die {Freizeitgestaltung} einer Grossbank zuständig.'
+];
+
+/* =====================================================================
+   CONTENT: QUIZ   (o[0] is correct, options are shuffled at runtime)
+   ===================================================================== */
+const QUIZ = {
+easy:[
+ {q:'Was ist ein Outplacement-Büro?', o:['Ein Büro, das Entlassene betreut','Eine Stellenvermittlung, die jedem Manager innert drei Monaten einen neuen Job garantiert','Eine Abteilung, die Entlassungen beschliesst','Ein Weiterbildungszentrum für Lehrlinge'], e:'Das Outplacement betreut Entlassene logistisch und affektiv. Es ist ausdrücklich keine Stellenvermittlung.'},
+ {q:'Wer hat Top Dogs geschrieben?', o:['Urs Widmer','Heinrich Böll','Hans-Thies Lehmann','George Grosz'], e:'Top Dogs ist von Urs Widmer. Böll schrieb den Vergleichstext, Lehmann die Theorie, Grosz zeichnete die Karikatur.'},
+ {q:'Was bedeutet Katharsis?', o:['Reinigung der Seele','Wendepunkt im dritten Akt, an dem der Held seinen Fehler erkennt','Mitleid des Chors','Strafe der Götter'], e:'Katharsis ist die Reinigung der Seele des Zuschauers durch Furcht und Mitleid.'},
+ {q:'Bei welcher Firma war Déer zwölf Jahre?', o:['Swissair','bei einer Grossbank in Zürich','Novartis','Credit Suisse'], e:'«Ich bin seit zwölf Jahren bei der Swissair» (S. 8).'},
+ {q:'Wovon redet Neuenschwander statt von seiner Entlassung?', o:['Von seinem neuen Porsche','Von seinem Tennisclub','Von seiner neuen Stelle im Ausland','Von seinen Kindern und Enkeln'], e:'Er erzählt nur von seinem schwarzen Porsche 911, den er nie fährt.'},
+ {q:'Welche Bauform hat Top Dogs nach Klotz?', o:['offene Form','geschlossene Form','klassische Tragödie in fünf Akten','reine Komödie'], e:'Top Dogs ist eine offene Form: lose Szenen, mehrere Stränge, Kritik am System.'},
+ {q:'Was ist eine Utopie?', o:['Vorstellung einer idealen Gesellschaft','Ein Weltuntergang','Ein biblisches Gleichnis über einen Sohn, der sein Erbe verschwendet','Ein Albtraum'], e:'Eine Utopie ist die Vorstellung einer idealen Gesellschaft. Bihler erzählt eine Utopie.'},
+ {q:'Was bedeutet Apokalypse?', o:['Weltuntergang','Neuanfang','Gerichtsverhandlung über einen Manager','Offenbarung eines Märchens'], e:'Apokalypse bedeutet Weltuntergang, Untergang der Menschheit.'},
+ {q:'Welches Märchen erzählt Neuenschwander?', o:['Hans im Glück','Der Fischer und seine Frau','Von den Vätern und Söhnen','Rotkäppchen'], e:'Neuenschwander erzählt Hans im Glück (10.1). Der Fischer gehört zu Krause, die Väter und Söhne zu Müller.'},
+ {q:'Wer träumt, den Chef von der Nordwand zu stossen?', o:['Müller','Krause','Déer','Bihler'], e:'Das ist Müllers Traum (8.7).'},
+ {q:'Wer erzählt statt eines Märchens eine Utopie?', o:['Bihler','Tschudi','Wrage','Jenkins'], e:'Als einziger erzählt Bihler in 10.4 kein Märchen, sondern eine Utopie.'},
+ {q:'Warum ist der Szenentitel «Gipfelkonferenz» ironisch?', o:['Er klingt nach höchster Ebene, aber es geht um Entlassene','Die Szene spielt auf einem Berggipfel','Weil dort echte Chefs entscheiden','Weil es eine Konferenz über Bergsport ist'], e:'Eine Gipfelkonferenz klingt nach wichtigen Entscheidungen. Im Stück sitzen dort aber entlassene Manager.'},
+ {q:'Welche zwei Gefühle führen nach Aristoteles zur Katharsis?', o:['Furcht und Mitleid','Wut und Hass','Freude und Trauer','Neid und Stolz'], e:'phobos (Furcht) und eleos (Mitleid).'},
+ {q:'Welche Sprache benutzt Bihler im Rollenspiel?', o:['Manager- und Kriegssprache','Märchensprache','Bibelsprache','Kindersprache mit vielen Verkleinerungen'], e:'Bihler mischt Managerwörter (redimensionieren) mit Kriegswörtern (Generäle, Flammenwerfer).'},
+ {q:'Was wünscht sich Jenkins in ihrem Traum?', o:['Ein Büro aus Glas','Ein Haus in den Bergen','Eine Reise nach Bosnien','Einen Gorillafellmantel'], e:'Jenkins träumt von einem «Jenkins Building», einem Büro aus Glas (S. 65).'},
+ {q:'Wer zeichnete «Gottgewollte Abhängigkeit»?', o:['George Grosz','Bertolt Brecht','Volker Klotz','Urs Widmer'], e:'Die Karikatur ist von George Grosz (1921).'},
+ {q:'Was ist eine Anekdote?', o:['Eine kurze, pointierte Geschichte','Ein langes Drama','Ein Gedicht in Versen','Ein Bibelgleichnis'], e:'Bölls Text ist eine Anekdote: kurz und pointiert.'},
+ {q:'Wer entlässt im Rollenspiel zuerst Tschudi?', o:['Bihler','Müller','Wrage','Déer'], e:'Bihler spielt den Chef und entlässt Tschudi, danach werden die Rollen getauscht.'}
+],
+medium:[
+ {q:'Was bedeutet «affektiv» beim Outplacement?', o:['Es kümmert sich um die Gefühle','Es organisiert Büro, Telefon und Sekretärin','Es vermittelt Stellen','Es zahlt den Lohn weiter, bis eine neue Stelle gefunden ist'], e:'affektiv = die Gefühle betreffend. Büro und Telefon wären logistisch.'},
+ {q:'Warum bezahlen Firmen für das Outplacement?', o:['Um die Entlassung abzufedern und ihr Ansehen zu schützen','Weil das Gesetz es vorschreibt','Damit die Manager in der Firma bleiben','Um Steuern zu sparen'], e:'Ein Konflikt nach der Entlassung könnte dem Ansehen der Firma schaden.'},
+ {q:'Was zeigt Neuenschwanders Porsche, den er nie fährt?', o:['Er verdrängt die Entlassung','Er spart Benzin für schlechte Zeiten','Er will ihn bald teuer verkaufen','Er hat den Führerschein verloren'], e:'Der Porsche ist Schein. Er redet sich Glück ein, statt über die Entlassung zu sprechen.'},
+ {q:'Wie beschreibt Rahel Jaeggi Entfremdung?', o:['Als gestörten Selbst- und Weltbezug','Als Streit mit dem Vorgesetzten','Als Verlust des ganzen Vermögens nach einer Entlassung','Als körperliche Krankheit'], e:'Der entfremdete Mensch fühlt sich fremd gegenüber dem eigenen Leben.'},
+ {q:'Wie begründet Bihler als Chef die Entlassung Tschudis?', o:['Tschudi ruhe sich auf seinen Lorbeeren aus','Tschudi habe Geld aus der Firmenkasse veruntreut','Die Firma ziehe ins Ausland','Tschudi sei zu jung'], e:'Laut Leistungsanalyse bringe Tschudi zu wenig Leistung und ruhe sich auf Erfolgen aus.'},
+ {q:'Was bietet Bihler Tschudi für sein Einverständnis an?', o:['Einen Teilzeitvertrag','Eine Abfindung von 30 000 Franken','Einen Posten in Amerika','Ein Büro aus Glas'], e:'Einen Teilzeitvertrag, um seine eigenen Projekte zu beenden (S. 21).'},
+ {q:'Warum heisst die Szene «Schlacht der Wörter»?', o:['Fachwörter werden wie Waffen gegeneinander eingesetzt','Es kommt zu einer Schlägerei','Ein Krieg wird beschrieben','Die Figuren lesen ein Wörterbuch vor'], e:'Die aneinandergereihten Begriffe wirken wie ein Kampf; die Figuren bekämpfen sich selbst.'},
+ {q:'Was steht im postdramatischen Theater im Zentrum?', o:['Zustände','Eine spannende Handlung mit klarem Höhepunkt','Die Ständeklausel','Der Chor'], e:'Nach Lehmann treten Zustände an die Stelle der Handlung: Was wird erfahrbar?'},
+ {q:'Was meint Lehmann mit dem Bild der Explosion?', o:['Die Hierarchie mit der Handlung an der Spitze löst sich auf','Am Ende explodiert die Bühne','Der Held stirbt in einer Katastrophe','Das Publikum verlässt den Saal'], e:'Alle Theatermittel stehen danach gleichberechtigt nebeneinander.'},
+ {q:'Was zeigt Déers Traum vom Zoo?', o:['Er fühlt sich im Beruf gefangen','Er möchte Tierpfleger werden','Er hat Angst vor Gorillas','Er will seine Frau verlassen und allein im Ausland leben'], e:'Die Gorillas wirken lebendig, die Manager haben «Glasaugen». Déer sucht etwas Echtes.'},
+ {q:'Was meint Wrage vor allem mit den «Waffen der Frau»?', o:['Ihren Kopf','Ihr Geld','Ihre Kontakte zur Presse','Ihre Kinder'], e:'Sie nennt das Aussehen, betont aber, dass die Waffe einer Frau ihr Kopf ist (S. 64).'},
+ {q:'Warum will Jenkins Erfolg?', o:['Für die Anerkennung ihrer Mutter','Um ihren Vater zu übertreffen','Um Bihler zu beeindrucken','Um die Sozialhilfe abzuschaffen'], e:'Die Mutter sagte, sie lande in der «Sozialhilfe» (S. 66). Jenkins will es ihr beweisen.'},
+ {q:'Was zeigt Bihlers Traum von der Honeymoon-Suite?', o:['Er ist seiner Frau fremd geworden','Er plant eine Hochzeitsreise in die Berge','Er hat seine Frau verlassen','Er will in einem Hotel arbeiten'], e:'Er kennt sie kaum noch, weiss nicht, wie sie riecht, und hört nicht zu, als sie in die Berge will.'},
+ {q:'Was haben Hans im Glück und Neuenschwanders Fassung gemeinsam?', o:['Beide kündigen freiwillig und wollen zur Mutter','Beide arbeiten in einer Bank','Beide verlieren ihr Gold an einen Räuber','Beide tauschen ein Auto'], e:'Gemeinsam: freiwillig gekündigt, Goldklumpen, glücklich, Weg zur Mutter.'},
+ {q:'Was verbindet «Der Fischer und seine Frau» mit Krause?', o:['Immer mehr wollen und alles verlieren','Ein verwunschener Prinz wird erlöst','Ein Sohn verlässt den Vater','Ein Fischer wird König'], e:'Krause war ehrgeizig, wollte immer mehr und verlor seine Stelle.'},
+ {q:'Welche Wirkung hat «Die grosse Klage»?', o:['Bedrohlich und apokalyptisch','Heiter und komisch','Ruhig und nachdenklich wie ein Gebet am Abend','Romantisch'], e:'Bibelzitate und ausgerufene Firmennamen erzeugen eine bedrohliche, apokalyptische Stimmung.'},
+ {q:'Was zeigen die Gangübungen nach Lehmann?', o:['Den Zustand der Fremdbestimmung','Eine fortlaufende Handlung','Die Ständeklausel','Einen Familienkonflikt'], e:'Kaum Handlung, aber der Zustand der Fremdbestimmung wird am Körper erfahrbar.'},
+ {q:'Welche zweite Wirkung hat die Tragödie neben der Befreiung?', o:['Ein warnendes Beispiel','Reine Unterhaltung','Belehrung über Wirtschaft','Werbung für die Götter'], e:'Katharsis wirkt als Befreiung und als warnendes Beispiel (Abschreckung).'}
+],
+hard:[
+ {q:'Wie unterstützt das Outplacement laut Widmers Text?', o:['logistisch und affektiv','logistisch und finanziell','affektiv und juristisch','finanziell und affektiv'], e:'Es «unterstützt aber logistisch und affektiv den Stellensuchenden».'},
+ {q:'Was bezeichnet «Revolution» in der Sprache des Outplacements?', o:['Eine radikale Umstrukturierung','Einen Aufstand der Entlassenen gegen ihre Chefs','Die Gründung einer Firma','Eine Fusion zweier Konkurrenten'], e:'Die Terminologie hat die Fronten gewechselt: «Revolution» heisst jede radikale Umstrukturierung.'},
+ {q:'Wie viele Jahre war Déer bei der Swissair?', o:['zwölf','zwanzig','sieben','zehn'], e:'Zwölf Jahre (S. 8). Zwanzig Jahre ist die Ehe von Bihler, sieben Jahre arbeitet Hans im Glück.'},
+ {q:'Welches Zitat stammt aus Bihlers Utopie?', o:['«Wir sind wir und fühlen uns als uns»','«Ich komme durchs Hauptportal zurück»','«Hatte so was Herzliches»','«Es hat sich ausgemüllert»'], e:'S. 75. Die anderen Zitate sind von Wrage, Neuenschwander und Müller.'},
+ {q:'Wer sagt «Ich komme zurück. Und ich komme durchs Hauptportal zurück»?', o:['Wrage','Jenkins','Tschudi','Krause'], e:'Wrage (S. 65): sie will trotz Entlassung wieder erfolgreich sein.'},
+ {q:'Wer hat laut Bihler die Leistungsanalyse über Tschudi gemacht?', o:['Kinley und Finley','Müller und Krause','Wrage und Jenkins','Déer und Neuenschwander'], e:'Kinley und Finley (S. 20, Z. 7-12).'},
+ {q:'Warum lässt Neuenschwander Hans in einer Firma arbeiten?', o:['Er wünscht sich, selbst gekündigt zu haben wie Hans','Weil Hans auch bei Grimm in einer Bank arbeitet','Um das Märchen kindgerecht zu machen','Weil er Hans mit dem Fischer verwechselt'], e:'Bei Grimm arbeitet Hans bei einem Meister. Neuenschwander passt die Geschichte seiner eigenen Lage an.'},
+ {q:'Wie unterscheidet sich Müllers Märchen vom Gleichnis vom verlorenen Sohn?', o:['Der Sohn wird selbständig und belohnt sich selbst','Der Sohn bleibt bis zum Schluss vom Vater abhängig','Es gibt zwei Söhne, die streiten','Der Vater feiert die Rückkehr mit einem Fest'], e:'Bei Widmer wird der Sohn selbständig (er schiesst einen Hirsch). Die anderen Antworten beschreiben das Gleichnis.'},
+ {q:'Welcher Reiter steht in der Deutung der Klasse für den Kapitalisten, der noch im Untergang an Profit glaubt?', o:['der schwarze','der weisse','der rote','der fahle'], e:'Der schwarze Reiter mit der Waage.'},
+ {q:'Was gehört NICHT zu den drei Einheiten nach Aristoteles?', o:['Einheit des Standes','Einheit des Ortes','Einheit der Zeit','Einheit der Handlung'], e:'Die drei Einheiten sind Ort, Zeit und Handlung. Der Stand gehört zur Ständeklausel.'},
+ {q:'Welches Merkmal von Top Dogs passt eher zur geschlossenen Form?', o:['Alle Figuren haben dasselbe Bezugssystem','Die Szenen sind austauschbar','Die Zeit bleibt unklar','Es gibt mehrere Stränge'], e:'Ein gemeinsames Bezugssystem ist ein geschlossener Zug. Die anderen Merkmale sind offen.'},
+ {q:'Was unterscheidet Brecht von Aristoteles?', o:['Distanz statt Einfühlung','Einfühlung statt Distanz','Verse statt Prosa','Ständeklausel statt Alltag'], e:'Brecht will kritische Distanz, Aristoteles Einfühlung (Furcht und Mitleid).'},
+ {q:'Wie zitiert Widmer die Offenbarung in «Die grosse Klage»?', o:['Er deutet die Reiter nur an','Er zitiert alle Verse wörtlich','Er erfindet neue Reiter ohne Bibelbezug','Er lässt den Chor die Bibel vorlesen'], e:'Er deutet die Reiter an, man erkennt aber trotzdem, welcher gemeint ist.'},
+ {q:'Welche Rolle hat das Publikum bei den Träumen und Märchen?', o:['Es muss sie selbst deuten','Ein Erzähler erklärt jeden Traum','Die Leitung deutet sie danach','Der Chor kommentiert sie'], e:'Träume und Märchen bleiben unkommentiert. Das ist typisch postdramatisch.'},
+ {q:'Welches Zitat zeigt Müllers Rachegefühl?', o:['«das ihm seine ganze Belegschaft gewünscht hat»','«Ich war immerhin Abteilungsleiter»','«Ich mochte den eigentlich»','«keiner wird dann allein sein mit seinen Tränen»'], e:'«Er hat das Schicksal gefunden, das ihm seine ganze Belegschaft gewünscht hat» (S. 70).'},
+ {q:'Was zeigt Krauses Traum (8.1) vor allem?', o:['Denken und Handeln passen nicht zusammen','Er hilft wirklich in Bosnien','Er will wie Henri Dunant eine Bank gründen','Er hat Angst vor Bungee-Jumping'], e:'Er redet von Menschlichkeit, liest aber nur im Internet über das Leid und tut nichts.'},
+ {q:'Wie verhält sich Bihler als Entlassener im Rollenspiel?', o:['Aggressiv, er betont sein Know-how','Ruhig und gelassen','Einsichtig und dankbar','Gleichgültig und schweigsam'], e:'Ruhig und gelassen ist Tschudi. Bihler wirkt aggressiv und uneinsichtig.'},
+ {q:'Welche Aussage über die Karikatur von Grosz stimmt?', o:['Der Titel ist ironisch gemeint','Der Titel lobt die gottgegebene Ordnung','Die Marionetten lenken den Kapitalisten','Der Kapitalist hängt selbst an Fäden'], e:'Die Abhängigkeit ist nicht von Gott gewollt, sondern vom Geld gemacht.'}
+]
+};
+const LEVELS = {easy:{name:'Leicht',sub:'Niveau Note 4'},medium:{name:'Mittel',sub:'Niveau Note 5'},hard:{name:'Schwer',sub:'Niveau Note 6'}};
+
+/* =====================================================================
+   CONTENT: GLOSSAR
+   ===================================================================== */
+const GCAT = {wirt:['Wirtschaft','blue'],thema:['Themen und Figuren','purple'],sprache:['Sprache und Stil','amber'],theater:['Theatertheorie','green'],bibel:['Bibel und Märchen','red']};
+const GLOSSAR = [
+ ['Outplacement','Büro, das entlassene Manager betreut, bis sie eine neue Stelle finden. Die frühere Firma bezahlt dafür.','wirt'],
+ ['logistisch','Organisatorisch, die Mittel betreffend (Büro, Telefon, Sekretärin).','wirt'],
+ ['affektiv','Die Gefühle betreffend.','wirt'],
+ ['Restrukturierung','Umbau einer Firma, bei dem oft Stellen gestrichen werden.','wirt'],
+ ['Globalisierung','Weltweite Vernetzung der Wirtschaft mit internationaler Konkurrenz.','wirt'],
+ ['Global-Player','Firma oder Land, das weltweit mitspielt. Bihler will, dass die Schweiz einer bleibt.','wirt'],
+ ['Leistungsanalyse','Bewertung, wie viel ein Mitarbeiter leistet. Damit begründet Bihler die Entlassung.','wirt'],
+ ['Karrierefortsetzung','Beschönigendes Wort für die Stellensuche nach einer Entlassung.','wirt'],
+ ['Kader','Führungskräfte einer Firma.','wirt'],
+ ['Top Dog','Englisch für den Ranghöchsten, den Gewinner. Gegenteil: Underdog.','thema'],
+ ['Entfremdung','Gestörter Selbst- und Weltbezug: man fühlt sich fremd im eigenen Leben (Rahel Jaeggi).','thema'],
+ ['Identität','Wer man ist. Die Manager knüpfen sie ganz an ihren Job.','thema'],
+ ['Fremdbestimmung','Andere oder das System bestimmen, was man tut.','thema'],
+ ['Selbstbestimmung','Man entscheidet selbst über sein Leben.','thema'],
+ ['Äusserer Schein / inneres Sein','Wie eine Figur nach aussen wirkt im Gegensatz dazu, wie es ihr innen geht.','thema'],
+ ['Psychogramm','Beschreibung der Persönlichkeit einer Figur: Aussendarstellung und Innendarstellung.','thema'],
+ ['Marionettenmetapher','Bild der Puppe an Fäden: jemand wird von aussen gelenkt.','thema'],
+ ['Karikatur','Übertreibende Zeichnung, die Kritik übt (z.B. Grosz).','thema'],
+ ['Marktlogik','Denken, bei dem nur Leistung, Wachstum und Gewinn zählen.','thema'],
+ ['Utopie','Vorstellung einer idealen Gesellschaft, die möglich erscheint.','thema'],
+ ['Managersprache','Fachwörter aus der Wirtschaft, die professionell wirken und oft beschönigen.','sprache'],
+ ['Sprachregelung','Festgelegte Wörter, mit denen etwas Unangenehmes schöner gesagt wird.','sprache'],
+ ['Ironie','Man sagt etwas und meint das Gegenteil, z.B. «Gipfelkonferenz».','sprache'],
+ ['Groteske','Übertriebene, verzerrte Darstellung, die komisch und schrecklich zugleich wirkt.','sprache'],
+ ['Ellipse','Unvollständiger Satz, bei dem Wörter weggelassen werden.','sprache'],
+ ['Monolog','Eine Figur spricht allein, z.B. Müllers Traum.','sprache'],
+ ['Regieanweisung','Angabe im Text, wie gespielt, gesprochen oder bewegt werden soll.','sprache'],
+ ['Anekdote','Kurze, pointierte Geschichte (Böll).','sprache'],
+ ['Tragödie','Drama mit traurigem Ende, nach dem Vorbild der griechischen Antike.','theater'],
+ ['Katharsis','Reinigung der Seele des Zuschauers durch Furcht und Mitleid.','theater'],
+ ['phobos','Furcht, Schrecken (Aristoteles).','theater'],
+ ['eleos','Mitleid (Aristoteles).','theater'],
+ ['Ständeklausel','In der Tragödie stammen die Figuren aus der Oberschicht.','theater'],
+ ['Drei Einheiten','Einheit von Ort, Zeit (höchstens 24 Stunden) und Handlung.','theater'],
+ ['Chor','Gruppe auf der Bühne, die das Geschehen kommentiert.','theater'],
+ ['Episches Theater','Theater nach Brecht: das Publikum soll kritisch denken statt mitfühlen.','theater'],
+ ['Verfremdung','Bekanntes wird fremd gemacht, damit man es hinterfragt (Brecht).','theater'],
+ ['Postdramatisches Theater','Theater nach Lehmann: Zustände statt Handlung, Theatermittel werden selbständig.','theater'],
+ ['Zustand','Was in einem Moment erfahrbar wird, z.B. Fremdbestimmung.','theater'],
+ ['Montage','Verschiedene Szenen und Textsorten stehen nebeneinander.','theater'],
+ ['Offene Form','Bauform mit mehreren Strängen, Lücken, vielen Orten und vielfältiger Sprache (Klotz).','theater'],
+ ['Geschlossene Form','Bauform mit einer Handlung, kurzer Zeit, wenig Ortswechsel und hohem Stil.','theater'],
+ ['Spiel im Spiel','Figuren spielen innerhalb des Stücks eine Szene, z.B. das Rollenspiel.','theater'],
+ ['Apokalypse','Weltuntergang; in der Bibel die Offenbarung des Johannes.','bibel'],
+ ['Apokalyptische Reiter','Vier Reiter aus Offenbarung 6: weiss (Sieg), rot (Krieg), schwarz (Waage), fahl (Tod).','bibel'],
+ ['Gleichnis','Kurze lehrhafte Geschichte in der Bibel, z.B. vom verlorenen Sohn.','bibel'],
+ ['Volksmärchen','Alte, mündlich überlieferte Geschichten, z.B. von den Brüdern Grimm.','bibel']
+];
+
+/* =====================================================================
+   UTILITIES
+   ===================================================================== */
+const $ = (s,el=document) => el.querySelector(s);
+const $$ = (s,el=document) => [...el.querySelectorAll(s)];
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('td_'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem('td_'+k,JSON.stringify(v)); }catch(e){} }
+};
+const grade = p => Math.max(1, Math.min(6, Math.round((1+5*p)*4)/4));
+const fmtGrade = g => g.toFixed(2).replace(/0$/,'');
+const norm = s => s.toLowerCase().trim().replace(/ß/g,'ss').replace(/[«»"'.!?]/g,'').replace(/\s+/g,' ');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const plain = html => html.replace(/<[^>]+>/g,'');
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+const PAGES = {
+  home:{label:'Start', icon:'home', group:'Modi'},
+  crash:{label:'Crash Course', icon:'zap', group:'Modi'},
+  standard:{label:'Standard', icon:'list', group:'Modi'},
+  full:{label:'Ausführlich', icon:'book', group:'Modi'},
+  quiz:{label:'Quiz', icon:'help', group:'Modi'},
+  exam:{label:'Prüfungssimulation', icon:'clock', group:'Modi'},
+  flash:{label:'Karteikarten', icon:'layers', group:'Übungen'},
+  match:{label:'Zuordnung', icon:'link', group:'Übungen'},
+  fitb:{label:'Lückentext', icon:'edit', group:'Übungen'},
+  glossar:{label:'Glossar', icon:'tag', group:'Referenz'}
+};
+function buildNav(){
+  const groups = {};
+  Object.entries(PAGES).forEach(([k,p]) => (groups[p.group] ||= []).push([k,p]));
+  $('#nav').innerHTML = Object.entries(groups).map(([g,items]) =>
+    `<div class="nav-group"><div class="nav-title">${g}</div>${items.map(([k,p]) =>
+      `<button class="nav-item" data-go="${k}">${icon(p.icon)}<span>${p.label}</span></button>`).join('')}</div>`).join('');
+}
+let examTimer = null;
+function go(page){ if(location.hash!=='#'+page) location.hash = page; else render(); }
+function render(){
+  const page = (location.hash.slice(1) || 'home');
+  const key = PAGES[page] ? page : 'home';
+  if(examTimer && key!=='exam'){ clearInterval(examTimer); examTimer=null; }
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.go===key));
+  $('#crumb').innerHTML = key==='home' ? '<b>Top Dogs</b>' : `Top Dogs <span aria-hidden="true">/</span> <b>${PAGES[key].label}</b>`;
+  $('#app').classList.remove('mob-open');
+  const v = $('#view');
+  v.innerHTML = '';
+  VIEWS[key](v);
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const VIEWS = {};
+
+/* ---------- Home ---------- */
+VIEWS.home = v => {
+  const nQ = QUIZ.easy.length+QUIZ.medium.length+QUIZ.hard.length;
+  const floats = [['film','8%','18%'],['moon','14%','70%'],['flame','82%','22%'],['users','88%','66%'],['message','24%','40%'],['scale','74%','46%']];
+  v.innerHTML = `
+  <section class="hero">
+    ${floats.map(([i,x,y],n)=>`<span class="float-tile" style="left:${x};top:${y};animation-delay:${n*.7}s">${icon(i)}</span>`).join('')}
+    <div class="hero-in">
+      <div class="wordmark">Top Dogs</div>
+      <p class="hero-sub">Alles für die mündliche Prüfung zu Urs Widmers Drama, nach Lernzielen geordnet.</p>
+      <div class="btn-row">
+        <button class="btn primary" data-go="crash">${icon('zap')}Crash Course starten</button>
+        <button class="btn" data-go="quiz">${icon('help')}Quiz</button>
+      </div>
+    </div>
+  </section>
+  <div class="page wide" style="padding-top:0">
+    <div class="card stats">
+      <div class="stat"><b>${TOPICS.length}</b><span>Lernziele</span></div>
+      <div class="stat"><b>${nQ}</b><span>Quizfragen</span></div>
+      <div class="stat"><b>5</b><span>Lernmodi</span></div>
+      <div class="stat"><b>${GLOSSAR.length}</b><span>Fachbegriffe</span></div>
+    </div>
+    <h2 class="sec-title">Wähle deinen Modus</h2>
+    <div class="modes">
+      ${[['crash','zap','Crash Course','Die wichtigsten Punkte in '+CRASH.length+' Karten. Reicht für eine 4.'],
+         ['standard','list','Standard','Alle Lernziele in mittlerer Tiefe, zum Abhaken.'],
+         ['full','book','Ausführlich','Alles mit Zitaten, Tabellen und Übungen. Für die 6.'],
+         ['quiz','help','Quiz','Drei Stufen, Erklärung nach jeder Frage, Note am Schluss.'],
+         ['exam','clock','Prüfungssimulation','15 gemischte Fragen, 15 Minuten, Korrektur am Ende.']].map(([k,i,t,d])=>`
+        <button class="card mode" data-go="${k}">
+          <div class="mode-top"><span class="badge">${icon(i)}</span></div>
+          <div class="mode-body"><h3>${t}</h3><p>${d}</p></div>
+        </button>`).join('')}
+    </div>
+    <h2 class="sec-title">Direkt üben</h2>
+    <div class="quick">
+      ${[['flash','layers','Karteikarten',FLASH.length+' Karten mit Weiss ich / Nochmals'],
+         ['match','link','Zuordnung',MATCH.length+' Runden mit Drag and Drop'],
+         ['fitb','edit','Lückentext',FITB.length+' Sätze zum Ausfüllen'],
+         ['glossar','tag','Glossar',GLOSSAR.length+' Fachbegriffe mit Suche']].map(([k,i,t,d])=>`
+        <button class="qrow" data-go="${k}"><span class="icon-tile">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span>${icon('chevR','muted')}</button>`).join('')}
+    </div>
+  </div>`;
+};
+
+/* ---------- Crash Course ---------- */
+VIEWS.crash = v => {
+  let i = 0;
+  v.innerHTML = `<div class="page"><h1 class="page-title">Crash Course</h1><p class="page-sub">Nur das Wichtigste. Mit den Pfeiltasten <span class="kbd">←</span> <span class="kbd">→</span> blätterst du.</p><div id="cc"></div></div>`;
+  const host = $('#cc', v);
+  const draw = () => {
+    if(i >= CRASH.length){
+      host.innerHTML = `<div class="card done"><span class="badge">${icon('flag')}</span><h2 style="font-size:26px">Geschafft!</h2><p class="muted" style="margin:0">Du hast alle ${CRASH.length} Karten durch. Teste dich jetzt im Quiz.</p><div class="btn-row" style="margin-top:8px"><button class="btn" id="ccRe">${icon('refresh')}Nochmals</button><button class="btn primary" data-go="quiz">${icon('help')}Zum Quiz</button></div></div>`;
+      $('#ccRe').onclick = () => { i=0; draw(); };
+      confetti();
+      return;
+    }
+    const c = CRASH[i];
+    host.innerHTML = `
+      <div class="cc-wrap">
+        <button class="round-btn" id="ccPrev" aria-label="Zurück" ${i===0?'disabled':''}>${icon('chevL')}</button>
+        <div class="card cc-card">
+          <div class="cc-head"><span class="icon-tile">${icon(c.icon)}</span><span class="cc-label">${c.label} · Karte ${i+1} von ${CRASH.length}</span></div>
+          <h2>${c.title}</h2>
+          <div style="height:16px"></div>
+          <ul>${c.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+          <div class="cc-mob"><button class="btn" id="ccPrevM" ${i===0?'disabled':''}>${icon('chevL')}Zurück</button><button class="btn primary" id="ccNextM">Weiter${icon('chevR')}</button></div>
+        </div>
+        <button class="round-btn" id="ccNext" aria-label="Weiter">${icon('chevR')}</button>
+      </div>
+      <div class="dots">${CRASH.map((_,n)=>`<button class="dot ${n===i?'cur':n<i?'passed':''}" data-n="${n}" aria-label="Karte ${n+1}"></button>`).join('')}</div>
+      <p class="cc-hint">${i===CRASH.length-1?'Letzte Karte: Weiter führt zum Abschluss.':'&nbsp;'}</p>`;
+    const prev = () => { if(i>0){ i--; draw(); } };
+    const next = () => { i++; draw(); };
+    $('#ccPrev').onclick = prev; $('#ccPrevM').onclick = prev;
+    $('#ccNext').onclick = next; $('#ccNextM').onclick = next;
+    $$('.dot', host).forEach(d => d.onclick = () => { i=+d.dataset.n; draw(); });
+  };
+  keyHandler = e => {
+    if(e.key==='ArrowRight' && i<CRASH.length){ i++; draw(); }
+    if(e.key==='ArrowLeft' && i>0){ i--; draw(); }
+  };
+  draw();
+};
+
+/* ---------- Summaries ---------- */
+function summaryView(v, mode){
+  const isFull = mode==='full';
+  const key = 'done_'+mode;
+  let done = store.get(key, []);
+  v.innerHTML = `<div class="page">
+    <h1 class="page-title">${isFull?'Ausführliche Zusammenfassung':'Standard-Zusammenfassung'}</h1>
+    <p class="page-sub">${isFull?'Alle Lernziele vollständig, mit Zitaten, Tabellen und Übungen. Ziel: Note 6.':'Alle Lernziele in mittlerer Tiefe. Hake ab, was du kannst.'}</p>
+    <div class="prog-row"><span id="progTxt"></span><span><button class="chip" id="openAll">Alle öffnen</button></span><div class="progress" id="prog"><i></i></div></div>
+    <div id="topics"></div></div>`;
+  let html = '', lastCat = '';
+  TOPICS.forEach(t => {
+    if(t.cat !== lastCat){ html += `<div class="cat-head"><h2>${CATS[t.cat]}</h2><span class="line"></span></div>`; lastCat = t.cat; }
+    html += `<div class="card topic" data-id="${t.id}">
+      <button class="topic-head" aria-expanded="false"><span class="icon-tile">${icon(t.icon)}</span><span><small>${t.lz}</small><h3>${t.title}</h3></span>
+      <span class="check ${done.includes(t.id)?'on':''}" role="checkbox" aria-checked="${done.includes(t.id)}" aria-label="Als erledigt markieren" tabindex="0">${icon('check')}</span>${icon('chevR','chev')}</button>
+      <div class="topic-body"><div class="lz">Ich kann ${t.goal.charAt(0).toLowerCase()+t.goal.slice(1)}</div>${isFull?t.full:t.std}</div></div>`;
+  });
+  $('#topics',v).innerHTML = html;
+  const upd = () => {
+    const p = done.length/TOPICS.length;
+    $('#prog i',v).style.width = (p*100)+'%';
+    $('#prog',v).classList.toggle('full', p===1);
+    $('#progTxt',v).textContent = `${done.length} von ${TOPICS.length} Lernzielen erledigt`;
+  };
+  upd();
+  $$('.topic',v).forEach(el => {
+    const head = $('.topic-head',el), chk = $('.check',el);
+    head.onclick = e => {
+      if(e.target.closest('.check')) return;
+      el.classList.toggle('open'); head.setAttribute('aria-expanded', el.classList.contains('open'));
+    };
+    const toggle = e => {
+      e.stopPropagation();
+      const id = el.dataset.id;
+      done = done.includes(id) ? done.filter(x=>x!==id) : [...done, id];
+      store.set(key, done);
+      chk.classList.toggle('on', done.includes(id)); chk.setAttribute('aria-checked', done.includes(id));
+      upd();
+      if(done.length===TOPICS.length) confetti();
+    };
+    chk.onclick = toggle;
+    chk.onkeydown = e => { if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(e);} };
+  });
+  let allOpen = false;
+  $('#openAll',v).onclick = () => {
+    allOpen = !allOpen;
+    $$('.topic',v).forEach(el => el.classList.toggle('open', allOpen));
+    $('#openAll',v).textContent = allOpen ? 'Alle schliessen' : 'Alle öffnen';
+  };
+}
+VIEWS.standard = v => summaryView(v,'std');
+VIEWS.full = v => summaryView(v,'full');
+
+/* ---------- Flashcards ---------- */
+VIEWS.flash = v => {
+  let deck, known, cur, flipped;
+  const reset = (doShuffle=true) => { deck = doShuffle?shuffle(FLASH.map((_,i)=>i)):FLASH.map((_,i)=>i); known = new Set(); cur = 0; flipped=false; draw(); };
+  v.innerHTML = `<div class="page"><h1 class="page-title">Karteikarten</h1><p class="page-sub">Klicke auf die Karte oder drücke <span class="kbd">Leertaste</span> zum Umdrehen. Bewerte dich danach ehrlich.</p><div id="fc"></div></div>`;
+  const host = $('#fc',v);
+  function draw(){
+    if(known.size === FLASH.length){
+      host.innerHTML = `<div class="card done"><span class="badge">${icon('award')}</span><h2 style="font-size:26px">Alle ${FLASH.length} Karten gewusst!</h2><div class="btn-row"><button class="btn primary" id="fcRe">${icon('shuffle')}Neu mischen</button></div></div>`;
+      $('#fcRe').onclick = () => reset(true);
+      confetti(); return;
+    }
+    const remaining = deck.filter(i=>!known.has(i));
+    if(cur >= remaining.length) cur = 0;
+    const c = FLASH[remaining[cur]];
+    host.innerHTML = `
+      <div class="prog-row"><span>${known.size} von ${FLASH.length} gewusst · noch ${remaining.length} im Stapel</span><span><button class="chip" id="fcMix">${icon('shuffle')}</button></span><div class="progress ${known.size===FLASH.length?'full':''}"><i style="width:${known.size/FLASH.length*100}%"></i></div></div>
+      <div class="fc-stage"><div class="fc ${flipped?'flip':''}" id="card" tabindex="0" role="button" aria-label="Karte umdrehen">
+        <div class="fc-face"><span class="fc-lbl">${c.t}</span><div class="fc-q">${c.q}</div><span class="fc-foot">Klicken zum Umdrehen</span></div>
+        <div class="fc-face fc-back"><span class="fc-lbl">${c.t} · Antwort</span><div class="fc-q" style="font-size:19px">${c.q}</div><div class="fc-a">${c.a}</div></div>
+      </div></div>
+      <div class="btn-row" style="grid-template-columns:1fr 1fr;grid-auto-flow:row"><button class="btn" id="fcAgain">${icon('refresh')}Nochmals</button><button class="btn primary" id="fcKnow">${icon('check')}Weiss ich</button></div>`;
+    $('#fcMix').setAttribute('aria-label','Mischen');
+    $('#fcMix').onclick = () => reset(true);
+    $('#card').onclick = () => { flipped=!flipped; $('#card').classList.toggle('flip', flipped); };
+    $('#fcKnow').onclick = () => { known.add(remaining[cur]); flipped=false; draw(); };
+    $('#fcAgain').onclick = () => { cur++; flipped=false; draw(); };
+  }
+  keyHandler = e => { if(e.key===' ' && $('#card')){ e.preventDefault(); $('#card').click(); } };
+  reset(true);
+};
+
+/* ---------- Matching (drag & drop) ---------- */
+VIEWS.match = v => {
+  let set = 0, placed = {}, selected = null;
+  v.innerHTML = `<div class="page"><h1 class="page-title">Zuordnung</h1><p class="page-sub">Ziehe die Begriffe in das passende Feld. Auf dem Handy: Begriff antippen, dann Feld antippen.</p>
+    <div class="chips wrap" id="sets">${MATCH.map((m,n)=>`<button class="chip" data-s="${n}">${m.title}</button>`).join('')}</div><div id="mt"></div></div>`;
+  const host = $('#mt',v);
+  function start(n){ set=n; placed={}; selected=null; $$('#sets .chip',v).forEach(c=>c.classList.toggle('on',+c.dataset.s===n)); draw(true); }
+  let order = [], leftOrder = [];
+  function draw(fresh){
+    const pairs = MATCH[set].pairs;
+    if(fresh){ order = shuffle(pairs.map((_,i)=>i)); leftOrder = shuffle(pairs.map((_,i)=>i)); }
+    const used = new Set(Object.values(placed));
+    host.innerHTML = `
+      <div class="match">${leftOrder.map(li=>{
+        const r = placed[li];
+        return `<div class="mrow"><div class="mleft">${pairs[li][0]}</div><div class="zone" data-z="${li}">${
+          r===undefined?'<span class="ph">Hier ablegen</span>':`<span class="mchip placed" data-r="${r}"><span>${pairs[r][1]}</span><button class="x" data-rm="${li}" aria-label="Entfernen">${icon('x')}</button></span>`}</div></div>`;}).join('')}</div>
+      <div class="pool" id="pool">${order.filter(r=>!used.has(r)).map(r=>`<span class="mchip ${selected===r?'sel':''}" draggable="true" data-r="${r}" tabindex="0">${pairs[r][1]}</span>`).join('') || '<span class="muted" style="font-size:15px;padding:6px">Alle Begriffe sind verteilt.</span>'}</div>
+      <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="mCheck">${icon('check')}Prüfen</button><button class="btn" id="mReset">${icon('refresh')}Zurücksetzen</button></div>
+      <div id="mRes"></div>`;
+    $$('#pool .mchip',host).forEach(ch => {
+      ch.ondragstart = e => { e.dataTransfer.setData('text/plain', ch.dataset.r); };
+      const pick = () => { selected = selected===+ch.dataset.r ? null : +ch.dataset.r; draw(); };
+      ch.onclick = pick;
+      ch.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } };
+    });
+    $$('.zone',host).forEach(z => {
+      const li = +z.dataset.z;
+      z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
+      z.ondragleave = () => z.classList.remove('over');
+      z.ondrop = e => { e.preventDefault(); const r = +e.dataTransfer.getData('text/plain'); place(li, r); };
+      z.onclick = e => { if(e.target.closest('.x')) return; if(selected!==null){ place(li, selected); } };
+    });
+    $$('[data-rm]',host).forEach(b => b.onclick = e => { e.stopPropagation(); delete placed[+b.dataset.rm]; draw(); });
+    $('#mCheck').onclick = check;
+    $('#mReset').onclick = () => { placed={}; selected=null; draw(true); };
+  }
+  function place(li, r){
+    Object.keys(placed).forEach(k => { if(placed[k]===r) delete placed[k]; });
+    placed[li] = r; selected = null; draw();
+  }
+  function check(){
+    const pairs = MATCH[set].pairs; let ok = 0;
+    $$('.zone',host).forEach(z => { const li=+z.dataset.z; const good = placed[li]===li; if(good) ok++; z.classList.add(placed[li]===undefined?'bad':good?'ok':'bad'); });
+    $('#mRes').innerHTML = box(ok===pairs.length?'green':'amber', `${ok} von ${pairs.length} richtig`, ok===pairs.length?'<p>Perfekt! Wähle oben die nächste Runde.</p>':'<p>Falsche Felder sind rot. Entferne sie mit dem Kreuz und versuche es nochmals.</p>');
+    if(ok===pairs.length) confetti();
+  }
+  $$('#sets .chip',v).forEach(c => c.onclick = () => start(+c.dataset.s));
+  start(0);
+};
+
+/* ---------- Fill in the blank ---------- */
+function parseBlanks(s){
+  const answers = [];
+  const html = s.replace(/\{([^}]+)\}/g, (_,a) => { answers.push(a.split('|')); return `<input class="blank" data-b="${answers.length-1}" autocomplete="off" spellcheck="false" aria-label="Lücke">`; });
+  return {html, answers};
+}
+VIEWS.fitb = v => {
+  const items = shuffle(FITB).map(parseBlanks);
+  v.innerHTML = `<div class="page"><h1 class="page-title">Lückentext</h1><p class="page-sub">Fülle die Lücken aus. Gross- und Kleinschreibung ist egal.</p>
+    <div class="fitb">${items.map((it,n)=>`<div class="fsent" data-i="${n}"><span class="n">${n+1}.</span>${it.html}</div>`).join('')}</div>
+    <div class="btn-row"><button class="btn primary" id="fCheck">${icon('check')}Prüfen</button><button class="btn" id="fShow">${icon('eye')}Lösungen zeigen</button><button class="btn" id="fReset">${icon('refresh')}Zurücksetzen</button></div><div id="fRes"></div></div>`;
+  const inputs = () => $$('.blank',v);
+  const ansOf = inp => items[+inp.closest('.fsent').dataset.i].answers[+inp.dataset.b];
+  $('#fCheck',v).onclick = () => {
+    let ok=0, tot=0;
+    inputs().forEach(inp => { tot++; const good = ansOf(inp).some(a=>norm(a)===norm(inp.value)); if(good) ok++; inp.classList.toggle('ok',good); inp.classList.toggle('bad',!good); });
+    $('#fRes',v).innerHTML = box(ok===tot?'green':'amber', `${ok} von ${tot} Lücken richtig`, '');
+    if(ok===tot) confetti();
+  };
+  $('#fShow',v).onclick = () => {
+    $$('.sol',v).forEach(s=>s.remove());
+    inputs().forEach(inp => { if(!inp.classList.contains('ok')) inp.insertAdjacentHTML('afterend', `<span class="sol">${ansOf(inp)[0]}</span>`); });
+  };
+  $('#fReset',v).onclick = () => { inputs().forEach(i=>{i.value='';i.classList.remove('ok','bad');}); $$('.sol',v).forEach(s=>s.remove()); $('#fRes',v).innerHTML=''; };
+};
+
+/* ---------- Quiz ---------- */
+VIEWS.quiz = v => {
+  let level = store.get('lastLevel','easy');
+  const N = 15;
+  v.innerHTML = `<div class="page"><h1 class="page-title">Quiz</h1><p class="page-sub">Wähle eine Stufe. Pro Durchgang ${N} zufällige Fragen, nach jeder Antwort siehst du die Erklärung.</p><div id="qz"></div></div>`;
+  const host = $('#qz',v);
+  function histHtml(l){
+    const h = store.get('hist_'+l, []);
+    if(!h.length) return '<p class="muted" style="font-size:15px">Noch keine Versuche auf dieser Stufe.</p>';
+    return `<div class="hist">${h.slice(0,5).map(r=>`<div class="hrow"><span>${r.d}</span><span>${r.s} / ${r.t}</span><span class="tag ${r.g>=4?'green':'red'}">Note ${fmtGrade(r.g)}</span></div>`).join('')}</div>`;
+  }
+  function intro(){
+    host.innerHTML = `<div class="level-pick">${Object.entries(LEVELS).map(([k,l])=>`<button class="level ${k===level?'on':''}" data-l="${k}"><b>${l.name}</b><span>${l.sub} · ${QUIZ[k].length} Fragen im Pool</span></button>`).join('')}</div>
+      <button class="btn primary" id="qStart">${icon('play')}Quiz starten</button>
+      <h2 class="sec-title" style="font-size:20px">Letzte Versuche: ${LEVELS[level].name}</h2>${histHtml(level)}`;
+    $$('.level',host).forEach(b => b.onclick = () => { level=b.dataset.l; store.set('lastLevel',level); intro(); });
+    $('#qStart').onclick = run;
+  }
+  function run(){
+    const qs = shuffle(QUIZ[level]).slice(0,N).map(q => ({...q, opts: shuffle(q.o.map((t,i)=>({t, ok:i===0})))}));
+    let idx=0, score=0;
+    function show(){
+      const q = qs[idx];
+      host.innerHTML = `<div class="prog-row"><span>Frage ${idx+1} von ${qs.length} · ${LEVELS[level].name}</span><span>${score} richtig</span><div class="progress"><i style="width:${idx/qs.length*100}%"></i></div></div>
+        <div class="card qcard"><div class="qtext">${q.q}</div>
+        <div class="opts">${q.opts.map((o,n)=>`<button class="opt" data-n="${n}"><span class="k">${'ABCD'[n]}</span><span>${o.t}</span></button>`).join('')}</div>
+        <div id="qFb"></div></div>`;
+      $$('.opt',host).forEach(b => b.onclick = () => {
+        const n=+b.dataset.n, good=q.opts[n].ok;
+        if(good) score++;
+        $$('.opt',host).forEach((x,m)=>{ x.disabled=true; if(q.opts[m].ok) x.classList.add('correct'); });
+        if(!good) b.classList.add('wrong');
+        $('#qFb',host).innerHTML = box(good?'green':'red', good?'Richtig':'Leider falsch', `<p>${q.e}</p>`) +
+          `<button class="btn primary" id="qNext">${idx===qs.length-1?'Auswertung':'Weiter'}${icon('chevR')}</button>`;
+        $('#qNext').onclick = () => { idx++; idx<qs.length?show():end(); };
+        $('#qNext').focus();
+      });
+    }
+    function end(){
+      const p=score/qs.length, g=grade(p);
+      const h = store.get('hist_'+level, []);
+      const d = new Date();
+      h.unshift({d:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}), s:score, t:qs.length, g});
+      store.set('hist_'+level, h.slice(0,10));
+      host.innerHTML = `<div class="card result"><span class="muted">${LEVELS[level].name} · ${score} von ${qs.length} richtig</span><div class="big-grade">${fmtGrade(g)}</div><span class="muted">geschätzte Note</span>
+        <div class="btn-row" style="margin-top:14px"><button class="btn primary" id="qAgain">${icon('refresh')}Nochmals</button><button class="btn" id="qBack">Andere Stufe</button></div></div>
+        <h2 class="sec-title" style="font-size:20px">Letzte Versuche</h2>${histHtml(level)}`;
+      $('#qAgain').onclick = run; $('#qBack').onclick = intro;
+      if(score===qs.length) confetti();
+    }
+    show();
+  }
+  intro();
+};
+
+/* ---------- Exam simulator ---------- */
+VIEWS.exam = v => {
+  v.innerHTML = `<div class="page"><h1 class="page-title">Prüfungssimulation</h1><p class="page-sub">15 gemischte Fragen aus allen Stufen: Multiple Choice, Lückentext und Zuordnung. 15 Minuten Zeit. Feedback gibt es erst am Schluss.</p><div id="ex"></div></div>`;
+  const host = $('#ex',v);
+  function intro(){
+    host.innerHTML = `<div class="card qcard">
+      ${steps(['9 Multiple-Choice-Fragen (je 3 aus Leicht, Mittel, Schwer)','3 Lückentexte','3 Zuordnungen mit je 3 Paaren','Timer: 15 Minuten, danach wird automatisch abgegeben'],3)}
+      ${box('amber','Wichtig','<p>Während der Prüfung siehst du nicht, ob deine Antworten stimmen. Du kannst zwischen den Fragen hin und her springen.</p>')}
+      <button class="btn primary" id="exStart">${icon('play')}Prüfung starten</button></div>`;
+    $('#exStart').onclick = start;
+  }
+  function start(){
+    const mc = ['easy','medium','hard'].flatMap(l => shuffle(QUIZ[l]).slice(0,3).map(q=>({type:'mc', q:q.q, e:q.e, opts:shuffle(q.o.map((t,i)=>({t,ok:i===0})))})));
+    const fb = shuffle(FITB.filter(s=>(s.match(/\{/g)||[]).length===1)).slice(0,3).map(s=>{ const p=parseBlanks(s); return {type:'fitb', html:p.html, ans:p.answers[0]}; });
+    const mt = shuffle(MATCH.map((m,n)=>n)).map(n => {
+      const pairs = shuffle(MATCH[n].pairs).slice(0,3);
+      return {type:'match', title:MATCH[n].title, pairs, rights:shuffle(pairs.map(p=>p[1]))};
+    });
+    const qs = shuffle([...mc, ...fb, ...mt]);
+    const answers = qs.map(q => q.type==='match' ? {} : null);
+    let idx = 0, left = 15*60;
+    function isAnswered(n){ const a=answers[n]; if(qs[n].type==='match') return Object.keys(a).length===qs[n].pairs.length; return a!==null && a!==''; }
+    function tick(){
+      left--; const t=$('#timer'); if(t){ t.textContent = fmt(left); t.classList.toggle('low', left<=60); }
+      if(left<=0){ clearInterval(examTimer); examTimer=null; finish(); }
+    }
+    const fmt = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    function show(){
+      const q = qs[idx];
+      let body = '';
+      if(q.type==='mc'){
+        body = `<div class="qtext">${q.q}</div><div class="opts">${q.opts.map((o,n)=>`<button class="opt ${answers[idx]===n?'picked':''}" data-n="${n}"><span class="k">${'ABCD'[n]}</span><span>${o.t}</span></button>`).join('')}</div>`;
+      } else if(q.type==='fitb'){
+        body = `<div class="qtext">Fülle die Lücke aus.</div><div class="fsent">${q.html}</div>`;
+      } else {
+        body = `<div class="qtext">Ordne zu: ${q.title}</div>${q.pairs.map((p,n)=>`<div class="msel"><b>${p[0]}</b><select data-m="${n}" aria-label="Zuordnung für ${esc(p[0])}"><option value="">Bitte wählen</option>${q.rights.map(r=>`<option ${answers[idx][n]===r?'selected':''}>${r}</option>`).join('')}</select></div>`).join('')}`;
+      }
+      host.innerHTML = `<div class="card exam-bar"><div><b>Frage ${idx+1} von ${qs.length}</b><div class="qnav">${qs.map((_,n)=>`<button class="${n===idx?'cur':isAnswered(n)?'ans':''}" data-j="${n}">${n+1}</button>`).join('')}</div></div><span class="timer ${left<=60?'low':''}" id="timer">${fmt(left)}</span></div>
+        <div class="card qcard">${body}
+        <div class="btn-row" style="margin-top:20px"><button class="btn" id="exPrev" ${idx===0?'disabled':''}>${icon('chevL')}Zurück</button>${idx<qs.length-1?`<button class="btn primary" id="exNext">Weiter${icon('chevR')}</button>`:''}<button class="btn ${idx===qs.length-1?'primary':''}" id="exEnd">${icon('flag')}Abgeben</button></div></div>`;
+      // attach handlers via JS (no inline attributes)
+      if(q.type==='mc') $$('.opt',host).forEach(b => b.addEventListener('click', () => { answers[idx]=+b.dataset.n; show(); }));
+      if(q.type==='fitb'){
+        const inp = host.querySelector('.blank');
+        if(inp){ inp.value = answers[idx]||''; inp.addEventListener('input', () => { answers[idx] = inp.value; const nb=host.querySelector(`.qnav [data-j="${idx}"]`); if(nb) nb.classList.toggle('ans', inp.value.trim()!==''); }); inp.focus(); }
+      }
+      if(q.type==='match') $$('select',host).forEach(s => s.addEventListener('change', () => { if(s.value) answers[idx][+s.dataset.m]=s.value; else delete answers[idx][+s.dataset.m]; }));
+      $$('.qnav button',host).forEach(b => b.addEventListener('click', () => { idx=+b.dataset.j; show(); }));
+      $('#exPrev').addEventListener('click', () => { if(idx>0){ idx--; show(); } });
+      const nx = $('#exNext'); if(nx) nx.addEventListener('click', () => { idx++; show(); });
+      $('#exEnd').addEventListener('click', () => {
+        const open = qs.filter((_,n)=>!isAnswered(n)).length;
+        if(open && !confirm(`Noch ${open} Frage(n) offen. Trotzdem abgeben?`)) return;
+        clearInterval(examTimer); examTimer=null; finish();
+      });
+    }
+    function finish(){
+      let pts = 0;
+      const rows = qs.map((q,n) => {
+        const a = answers[n];
+        if(q.type==='mc'){
+          const good = a!==null && q.opts[a].ok; if(good) pts++;
+          return `<div class="card corr ${good?'ok':'bad'}"><div class="q">${n+1}. ${q.q}</div>
+            <div class="row">Deine Antwort: ${a===null?'<i>keine</i>':q.opts[a].t}</div>
+            ${good?'':`<div class="row" style="color:var(--green)">Richtig: ${q.opts.find(o=>o.ok).t}</div>`}
+            <div class="row muted" style="margin-top:4px">${q.e}</div></div>`;
+        }
+        if(q.type==='fitb'){
+          const good = a && q.ans.some(x=>norm(x)===norm(a)); if(good) pts++;
+          return `<div class="card corr ${good?'ok':'bad'}"><div class="q">${n+1}. Lückentext: ${plain(q.html.replace(/<input[^>]*>/,' ___ '))}</div>
+            <div class="row">Deine Antwort: ${a?esc(a):'<i>keine</i>'}</div>${good?'':`<div class="row" style="color:var(--green)">Richtig: ${q.ans[0]}</div>`}</div>`;
+        }
+        let ok = 0;
+        const lines = q.pairs.map((p,m) => { const g = a[m]===p[1]; if(g) ok++; return `<div class="row">${p[0]} → ${a[m]?a[m]:'<i>keine</i>'} ${g?'':`<span style="color:var(--green)">(richtig: ${p[1]})</span>`}</div>`; }).join('');
+        pts += ok/q.pairs.length;
+        return `<div class="card corr ${ok===q.pairs.length?'ok':'bad'}"><div class="q">${n+1}. Zuordnung: ${q.title} (${ok}/${q.pairs.length})</div>${lines}</div>`;
+      });
+      const p = pts/qs.length, g = grade(p);
+      const h = store.get('hist_exam', []);
+      const d = new Date();
+      h.unshift({d:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}), s:Math.round(pts*10)/10, t:qs.length, g});
+      store.set('hist_exam', h.slice(0,10));
+      host.innerHTML = `<div class="card result"><span class="muted">${Math.round(pts*10)/10} von ${qs.length} Punkten</span><div class="big-grade">${fmtGrade(g)}</div><span class="muted">geschätzte Note</span>
+        <div class="btn-row" style="margin-top:14px"><button class="btn primary" id="exAgain">${icon('refresh')}Neue Prüfung</button></div></div>
+        <h2 class="sec-title" style="font-size:20px">Korrektur</h2>${rows.join('')}
+        <h2 class="sec-title" style="font-size:20px">Letzte Prüfungen</h2><div class="hist">${h.slice(0,5).map(r=>`<div class="hrow"><span>${r.d}</span><span>${r.s} / ${r.t}</span><span class="tag ${r.g>=4?'green':'red'}">Note ${fmtGrade(r.g)}</span></div>`).join('')}</div>`;
+      $('#exAgain').onclick = intro;
+      if(pts===qs.length) confetti();
+      window.scrollTo({top:0});
+    }
+    if(examTimer) clearInterval(examTimer);
+    examTimer = setInterval(tick, 1000);
+    show();
+  }
+  intro();
+};
+
+/* ---------- Glossar ---------- */
+VIEWS.glossar = v => {
+  let cat = 'all', q = '';
+  v.innerHTML = `<div class="page"><h1 class="page-title">Glossar</h1><p class="page-sub">${GLOSSAR.length} Fachbegriffe, einfach erklärt.</p>
+    <label class="search">${icon('search','muted')}<input id="gq" type="search" placeholder="Begriff suchen …" aria-label="Glossar durchsuchen"></label>
+    <div class="chips wrap" id="gc"><button class="chip on" data-c="all">Alle</button>${Object.entries(GCAT).map(([k,c])=>`<button class="chip" data-c="${k}">${c[0]}</button>`).join('')}</div>
+    <div class="gloss" id="gl"></div></div>`;
+  const draw = () => {
+    const list = GLOSSAR.filter(([t,d,c]) => (cat==='all'||c===cat) && (norm(t+' '+d).includes(norm(q)))).sort((a,b)=>a[0].localeCompare(b[0],'de'));
+    $('#gl',v).innerHTML = list.length ? list.map(([t,d,c]) => `<div class="card gcard"><span><span class="tag ${GCAT[c][1]}">${GCAT[c][0]}</span></span><h3>${t}</h3><p>${d}</p></div>`).join('') : '<div class="empty">Kein Begriff gefunden.</div>';
+  };
+  $('#gq',v).addEventListener('input', e => { q = e.target.value; draw(); });
+  $$('#gc .chip',v).forEach(b => b.onclick = () => { cat=b.dataset.c; $$('#gc .chip',v).forEach(x=>x.classList.toggle('on',x===b)); draw(); });
+  draw();
+};
+
+/* =====================================================================
+   CONFETTI
+   ===================================================================== */
+function confetti(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#0a0a0a','#22c55e','#3b82f6','#8b5cf6','#f59e0b','#a1a1aa'];
+  const ps = Array.from({length:140}, () => ({x:innerWidth/2+(Math.random()-.5)*200, y:innerHeight*.35, vx:(Math.random()-.5)*14, vy:-Math.random()*12-4, s:Math.random()*6+4, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t = 0;
+  (function f(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.vx*=.99; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(++t < 150) requestAnimationFrame(f); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* =====================================================================
+   THEME, SIDEBAR, GLOBAL EVENTS
+   ===================================================================== */
+function effectiveTheme(){
+  const t = document.documentElement.dataset.theme;
+  if(t) return t;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function paintThemeBtn(){ $('#themeBtn').innerHTML = icon(effectiveTheme()==='dark'?'sun':'moon'); }
+function toggleTheme(){
+  const next = effectiveTheme()==='dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; store.set('theme', next); paintThemeBtn();
+}
+let keyHandler = null;
+(function init(){
+  const saved = store.get('theme', null);
+  if(saved) document.documentElement.dataset.theme = saved;
+  buildNav();
+  $('#menuBtn').innerHTML = icon('menu');
+  $('#collapse').innerHTML = icon('chevL');
+  $('#hubBtn').innerHTML = icon('arrowL')+'<span>Zurück zum LernHub</span>';
+  $('#toTop').innerHTML = icon('arrowUp');
+  paintThemeBtn();
+  if(store.get('collapsed', false)) $('#app').classList.add('collapsed');
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if(g){ e.preventDefault(); go(g.dataset.go); }
+  });
+  $('#themeBtn').onclick = toggleTheme;
+  $('#collapse').onclick = () => { const c = $('#app').classList.toggle('collapsed'); store.set('collapsed', c); };
+  $('#menuBtn').onclick = () => $('#app').classList.add('mob-open');
+  $('#backdrop').onclick = () => $('#app').classList.remove('mob-open');
+  $('#toTop').onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+  window.addEventListener('scroll', () => $('#toTop').classList.toggle('show', scrollY > 500), {passive:true});
+  document.addEventListener('keydown', e => {
+    const typing = e.target instanceof Element && e.target.closest('input, textarea, select');
+    if(typing) return;
+    if((e.key==='d'||e.key==='D') && !e.ctrlKey && !e.metaKey && !e.altKey){ toggleTheme(); return; }
+    if(e.key==='Escape') $('#app').classList.remove('mob-open');
+    if(keyHandler) keyHandler(e);
+  });
+  window.addEventListener('hashchange', () => { keyHandler = null; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
